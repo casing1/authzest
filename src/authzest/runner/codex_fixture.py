@@ -28,6 +28,7 @@ from authzest.codex.fixture_draft import (
     fixture_prompt,
 )
 from authzest.codex.proposals import validate_proposal
+from authzest.runner._confirmation import read_choice
 from authzest.runner._fixture_workspace import WorkspaceInitializationError, supported
 from authzest.runner.fixture_apply import FixtureApplySession
 
@@ -41,18 +42,6 @@ def _default_adapter_factory(**kwargs):
     from authzest.codex.app_server import CodexAppServerAdapter
 
     return CodexAppServerAdapter(**kwargs)
-
-
-def _choice(read: Callable[[str], str], action: str, identifier: str) -> str:
-    try:
-        answer = read(
-            f"Type '{action} {identifier}' to confirm; Enter declines, 'cancel' cancels: "
-        )
-    except (EOFError, KeyboardInterrupt):
-        return "cancel"
-    if answer == f"{action} {identifier}":
-        return "approve"
-    return "cancel" if answer == "cancel" else "decline"
 
 
 def _emit_json(emit: Callable[[str], Any], value: Any) -> None:
@@ -139,7 +128,7 @@ async def run_codex_fixture(
             "output_schema_sha256": sha256(canonical(output_schema).encode("utf-8")).hexdigest(),
         },
     )
-    sharing = _choice(read, "share", request.request_id)
+    sharing = read_choice(read, f"share {request.request_id}")
     result: dict[str, Any] = {
         "kind": "codex-owned-fixture-workflow",
         "status": "not-shared",
@@ -214,7 +203,7 @@ async def run_codex_fixture(
         )
         result["workspace"] = str(session.workspace)
         _emit_json(emit, session.preview())
-        session.decide(_choice(read, "apply", proposal.proposal_id))
+        session.decide(read_choice(read, f"apply {proposal.proposal_id}"))
         applied = session.apply()
         result["application"] = asdict(applied)
         _emit_json(emit, result["application"])
@@ -223,7 +212,7 @@ async def run_codex_fixture(
                 verification_preview = session.verification_preview()
                 _emit_json(emit, verification_preview)
                 plan_id = verification_preview["plan_id"]
-                session.decide_verification(_choice(read, "verify", plan_id), plan_id)
+                session.decide_verification(read_choice(read, f"verify {plan_id}"), plan_id)
             except Exception:
                 verification = session.fail_verification_setup()
             else:
@@ -241,7 +230,7 @@ async def run_codex_fixture(
                     result["detail"] = "Inspect the retained workspace record if created."
             _emit_json(emit, verification)
             _emit_json(emit, session.restoration_preview())
-            restored = session.restore(_choice(read, "restore", proposal.proposal_id))
+            restored = session.restore(read_choice(read, f"restore {proposal.proposal_id}"))
             result["restoration"] = asdict(restored)
             _emit_json(emit, result["restoration"])
         success = applied.status in ("applied", "declined", "cancelled")

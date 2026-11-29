@@ -33,6 +33,7 @@ from authzest.codex.owner_policy_review import (
     owner_policy_prompt,
     validate_owner_policy_result,
 )
+from authzest.runner._confirmation import read_choice
 
 
 class OwnerReviewInputError(ValueError):
@@ -141,19 +142,7 @@ async def run_codex_owner_review(
     preview = build_owner_review_preview(model, timeout_seconds=timeout_seconds)
     # Escape all free-form text, including model content, when displaying JSON.
     emit(json.dumps(preview, ensure_ascii=True, indent=2, allow_nan=False))
-    try:
-        answer = read(
-            f"Type 'share {preview['sharing_id']}' to confirm; Enter declines, 'cancel' cancels: "
-        )
-    except (EOFError, KeyboardInterrupt):
-        answer = "cancel"
-    choice = (
-        "approve"
-        if answer == f"share {preview['sharing_id']}"
-        else "cancel"
-        if answer == "cancel"
-        else "decline"
-    )
+    choice = read_choice(read, f"share {preview['sharing_id']}")
     result: dict[str, Any] = {
         "kind": "codex-owner-review-workflow",
         "status": "not-shared",
