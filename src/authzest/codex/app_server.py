@@ -679,6 +679,22 @@ async def _finish(session: _Session, thread_id: str, turn_id: str) -> tuple[str,
                 return next(iter(final_messages.values())), usage
 
 
+def _unchanged(request: Any) -> Any:
+    """Use the request as given; these review flows have no separate request validator."""
+    return request
+
+
+def _bound_prompt(checked: Any) -> tuple[str, dict[str, Any]]:
+    """Return the prompt and output schema already bound into a checked request."""
+    payload = checked.to_dict()
+    return payload["prompt"], payload["output_schema"]
+
+
+def _ignore_usage[T](validate: Callable[[str, Any], T]) -> Callable[..., T]:
+    """Adapt a response validator that does not record token usage."""
+    return lambda raw, checked, *, usage: validate(raw, checked)
+
+
 class CodexAppServerAdapter:
     """Single-use, single-turn, owned-request adapter. No application-level retries.
 
@@ -765,135 +781,107 @@ class CodexAppServerAdapter:
 
     async def draft(self, request: CodexAnalysisRequest) -> FixtureDraft:
         """Draft only the original exact packaged debug-configuration change."""
-        self._begin_request()
-        try:
-            self._check_sharing(request)
-            prompt, schema = fixture_prompt(request), fixture_output_schema(request)
-        except BaseException as exc:
-            self._record_failure(exc)
-            raise
-        return await self._turn(
+        return await self._guarded_turn(
             request,
-            prompt,
-            schema,
-            lambda raw, usage: validate_fixture_draft(raw, request, usage=usage),
+            _unchanged,
+            lambda checked: (fixture_prompt(checked), fixture_output_schema(checked)),
+            validate_fixture_draft,
+            detailed_validation=False,
         )
 
     async def review_owner_policy(self, request: CodexAnalysisRequest) -> OwnerPolicyReview:
         """Review only the exact packaged owner-policy sources; never produce a patch."""
-        self._begin_request(detailed_validation=True)
-        try:
-            self._check_sharing(request)
-            prompt, schema = owner_policy_prompt(request), owner_policy_output_schema(request)
-        except BaseException as exc:
-            self._record_failure(exc)
-            raise
-        return await self._turn(
+        return await self._guarded_turn(
             request,
-            prompt,
-            schema,
-            lambda raw, usage: validate_owner_policy_draft(raw, request, usage=usage),
+            _unchanged,
+            lambda checked: (owner_policy_prompt(checked), owner_policy_output_schema(checked)),
+            validate_owner_policy_draft,
         )
 
     async def recommend_owner_policy_repair(
         self, request: OwnerPolicyRepairTransportRequest
     ) -> OwnerPolicyRepairTransportResult:
         """Select a registered repair as data; no policy execution or patch application."""
-        self._begin_request(detailed_validation=True)
-        try:
-            if type(request) is not OwnerPolicyRepairTransportRequest:
+
+        def check(value: OwnerPolicyRepairTransportRequest) -> OwnerPolicyRepairTransportRequest:
+            if type(value) is not OwnerPolicyRepairTransportRequest:
                 raise ContractError("Unexpected repair transport type", code="validation-shape")
-            checked = validate_owner_policy_repair_transport_request(
-                getattr(request, "payload_json", None)
+            return validate_owner_policy_repair_transport_request(
+                getattr(value, "payload_json", None)
             )
-            self._check_sharing(checked)
-            payload = checked.to_dict()
-        except BaseException as exc:
-            self._record_failure(exc)
-            raise
-        return await self._turn(
-            checked,
-            payload["prompt"],
-            payload["output_schema"],
-            lambda raw, usage: prepare_owner_policy_repair_transport_result(
-                raw, checked, usage=usage
-            ),
+
+        return await self._guarded_turn(
+            request, check, _bound_prompt, prepare_owner_policy_repair_transport_result
         )
 
     async def generate_repair(
         self, request: GeneratedRepairTransportRequest
     ) -> GeneratedRepairTransportResult:
         """Return untrusted new source/test data; never execute or apply the proposal."""
-        self._begin_request(detailed_validation=True)
-        try:
-            if type(request) is not GeneratedRepairTransportRequest:
+
+        def check(value: GeneratedRepairTransportRequest) -> GeneratedRepairTransportRequest:
+            if type(value) is not GeneratedRepairTransportRequest:
                 raise ContractError("Unexpected generated transport type", code="validation-shape")
-            checked = validate_generated_repair_transport_request(
-                getattr(request, "payload_json", None)
-            )
-            self._check_sharing(checked)
-            payload = checked.to_dict()
-        except BaseException as exc:
-            self._record_failure(exc)
-            raise
-        return await self._turn(
-            checked,
-            payload["prompt"],
-            payload["output_schema"],
-            lambda raw, usage: prepare_generated_repair_transport_result(raw, checked, usage=usage),
+            return validate_generated_repair_transport_request(getattr(value, "payload_json", None))
+
+        return await self._guarded_turn(
+            request, check, _bound_prompt, prepare_generated_repair_transport_result
         )
 
     async def suggest_owner_read(self, request: OwnerReadRequest) -> dict[str, Any]:
         """Request a positive owner-read regression and a change to the availability rule."""
-        self._begin_request(detailed_validation=True)
-        try:
-            checked = validate_owner_read_request(request)
-            self._check_sharing(checked)
-            payload = checked.to_dict()
-        except BaseException as exc:
-            self._record_failure(exc)
-            raise
-        return await self._turn(
-            checked,
-            payload["prompt"],
-            payload["output_schema"],
-            lambda raw, _usage: validate_owner_read_response(raw, checked),
+        return await self._guarded_turn(
+            request,
+            validate_owner_read_request,
+            _bound_prompt,
+            _ignore_usage(validate_owner_read_response),
         )
 
     async def suggest_repository(self, request: RepositoryProposalRequest) -> dict[str, Any]:
         """Propose inert source/test data from the exact reviewed external snapshot."""
-        self._begin_request(detailed_validation=True)
-        try:
-            if type(request) is not RepositoryProposalRequest:
+
+        def check(value: RepositoryProposalRequest) -> RepositoryProposalRequest:
+            if type(value) is not RepositoryProposalRequest:
                 raise ContractError("Unexpected repository request type", code="validation-shape")
-            checked = validate_repository_request(request)
-            self._check_sharing(checked)
-            payload = checked.to_dict()
-        except BaseException as exc:
-            self._record_failure(exc)
-            raise
-        return await self._turn(
-            checked,
-            payload["prompt"],
-            payload["output_schema"],
-            lambda raw, _usage: validate_repository_response(raw, checked),
+            return validate_repository_request(value)
+
+        return await self._guarded_turn(
+            request, check, _bound_prompt, _ignore_usage(validate_repository_response)
         )
 
     async def suggest_repository_http(self, request: RepositoryHttpRequest) -> dict[str, Any]:
         """Propose bounded HTTP request data and a repair, never run either artifact."""
-        self._begin_request(detailed_validation=True)
+        return await self._guarded_turn(
+            request,
+            validate_repository_http_request,
+            _bound_prompt,
+            _ignore_usage(validate_repository_http_response),
+        )
+
+    async def _guarded_turn(
+        self,
+        request: Any,
+        check: Callable[[Any], Any],
+        prompt: Callable[[Any], tuple[str, dict[str, Any]]],
+        validate: Callable[..., _ReviewT],
+        *,
+        detailed_validation: bool = True,
+    ) -> _ReviewT:
+        """Check one request and its sharing decision, then run its single turn.
+
+        Any failure before the turn is recorded as this request's diagnostic.
+        ``validate(raw, checked, usage=usage)`` treats the model output as data.
+        """
+        self._begin_request(detailed_validation=detailed_validation)
         try:
-            checked = validate_repository_http_request(request)
+            checked = check(request)
             self._check_sharing(checked)
-            payload = checked.to_dict()
+            text, schema = prompt(checked)
         except BaseException as exc:
             self._record_failure(exc)
             raise
         return await self._turn(
-            checked,
-            payload["prompt"],
-            payload["output_schema"],
-            lambda raw, _usage: validate_repository_http_response(raw, checked),
+            checked, text, schema, lambda raw, usage: validate(raw, checked, usage=usage)
         )
 
     def _check_sharing(

@@ -11,6 +11,7 @@ import inspect
 import math
 import re
 import stat
+from collections.abc import Callable
 from dataclasses import dataclass
 from hashlib import sha256
 from time import monotonic
@@ -329,12 +330,23 @@ def _diagnostic(operation, exception):
     return result
 
 
-def _result(
-    checked, projection, *, reason=None, queries=0, contact=None, wire_used=None, diagnostic=None
+def _observation_record(
+    schema_version,
+    kind,
+    pending,
+    checked,
+    projection,
+    *,
+    reason=None,
+    queries=0,
+    contact=None,
+    wire_used=None,
+    diagnostic=None,
 ):
+    """Return the canonical observation record shared by both runtimes."""
     value = {
-        "schema_version": "1.0",
-        "kind": "generated-repair-runtime-metadata-observation",
+        "schema_version": schema_version,
+        "kind": kind,
         "profile_id": None if checked is None else checked.profile_id,
         "status": "metadata-match" if reason is None else "failed",
         "failure_reason": reason,
@@ -352,7 +364,7 @@ def _result(
         "verified_fix": False,
         "ready": False,
         "readiness": "not-established",
-        "pending": list(_PENDING),
+        "pending": list(pending),
     }
     raw = canonical(value)
     try:
@@ -366,6 +378,18 @@ def _result(
         value["metadata_omitted"] = True
         raw = canonical(value)
         decode(raw)
+    return raw
+
+
+def _result(checked, projection, **details):
+    raw = _observation_record(
+        "1.0",
+        "generated-repair-runtime-metadata-observation",
+        _PENDING,
+        checked,
+        projection,
+        **details,
+    )
     return RuntimeMetadataObservation(raw)
 
 
@@ -377,15 +401,24 @@ def normalize_runtime_metadata(profile: RuntimeProfile, frames) -> RuntimeMetada
     return _result(checked, _projection(checked, frames))
 
 
-def observe_runtime_metadata(
-    profile: RuntimeProfile, *, phase_deadline, setup_deadline, before_query=None
-) -> RuntimeMetadataObservation:
-    """Privately query five fixed API paths under the original host deadlines.
+@dataclass(frozen=True, slots=True)
+class _MetadataRuntime:
+    """The runtime-specific parts of one private Engine metadata observation."""
 
-    The synchronous hook runs through the HTTP reader immediately before each
-    connection. It is trusted coordination, not consent or a sandbox. No fresh
-    allowance is granted for validation, another query or a transport retry.
-    """
+    operations: tuple[str, ...]
+    profile: Callable
+    projection: Callable
+    result: Callable
+    invalid: Callable[[], ContractError]
+    clock: Callable[[], float]
+    read: Callable
+    response_type: type
+    budget_type: type
+    max_wire_bytes: int
+
+
+def _observe(profile, phase_deadline, setup_deadline, before_query, runtime: _MetadataRuntime):
+    """Run the shared observer; ``runtime`` supplies the per-runtime pieces."""
     checked = None
     frames, queries, contact = [], 0, False
     projection = {"metadata": {}, "responses": [], "endpoint_identity": None, "wire_bytes": 0}
@@ -395,7 +428,7 @@ def observe_runtime_metadata(
 
     def tick():
         nonlocal last
-        value = monotonic()
+        value = runtime.clock()
         if (
             type(value) not in (int, float)
             or not 0 <= value <= 2**48
@@ -412,8 +445,8 @@ def observe_runtime_metadata(
     def current():
         if tick() >= deadline:
             raise TimeoutError
-        if _profile(profile).payload_json != checked.payload_json:
-            raise _invalid()
+        if runtime.profile(profile).payload_json != checked.payload_json:
+            raise runtime.invalid()
 
     try:
         started = tick()
@@ -427,16 +460,16 @@ def observe_runtime_metadata(
             ):
                 if inspect.iscoroutine(limit):
                     limit.close()
-                raise _invalid()
+                raise runtime.invalid()
         deadline = min(phase_deadline, setup_deadline)
         stage = "profile-invalid"
-        checked = _profile(profile)
+        checked = runtime.profile(profile)
         if before_query is not None and (
             not callable(before_query) or inspect.iscoroutinefunction(before_query)
         ):
-            raise _invalid()
-        budget = WireBudget()
-        for operation in _OPERATIONS:
+            raise runtime.invalid()
+        budget = runtime.budget_type()
+        for operation in runtime.operations:
             stage = "query-precondition-failed"
             current()
             guard_ran = False
@@ -444,7 +477,7 @@ def observe_runtime_metadata(
             def guard():
                 nonlocal guard_ran
                 if guard_ran:
-                    raise _invalid()
+                    raise runtime.invalid()
                 guard_ran = True
                 current()
                 if before_query is not None:
@@ -452,13 +485,13 @@ def observe_runtime_metadata(
                     if answer is not None:
                         if inspect.iscoroutine(answer):
                             answer.close()
-                        raise _invalid()
+                        raise runtime.invalid()
                 current()
 
             stage = "engine-query-failed"
             queries += 1
             try:
-                response = read_engine(
+                response = runtime.read(
                     checked, operation, deadline=deadline, budget=budget, before_connect=guard
                 )
             except BaseException as exc:
@@ -469,7 +502,7 @@ def observe_runtime_metadata(
                 elif attempted is not False and contact is not True:
                     contact = None
                 raise
-            if type(response) is EngineResponse:
+            if type(response) is runtime.response_type:
                 contact = True
             elif contact is not True:
                 contact = None
@@ -477,16 +510,16 @@ def observe_runtime_metadata(
                 response.close()
             stage = "metadata-invalid"
             if not guard_ran:
-                raise _invalid()
+                raise runtime.invalid()
             current()
             candidate = [*frames, response]
-            projected = _projection(checked, candidate)
+            projected = runtime.projection(checked, candidate)
             if type(budget.used) is not int or budget.used != projected["wire_bytes"]:
-                raise _invalid()
+                raise runtime.invalid()
             current()
             frames, projection = candidate, projected
         current()
-        result = _result(
+        result = runtime.result(
             checked, projection, queries=queries, contact=contact, wire_used=budget.used
         )
         current()
@@ -497,9 +530,9 @@ def observe_runtime_metadata(
         elif isinstance(exc, _ClockError):
             stage = "clock-invalid"
         used = 0 if budget is None else budget.used
-        if type(used) is not int or not 0 <= used <= MAX_WIRE_BYTES + 4096:
+        if type(used) is not int or not 0 <= used <= runtime.max_wire_bytes + 4096:
             used = None
-        result = _result(
+        result = runtime.result(
             checked,
             projection,
             reason=stage,
@@ -512,3 +545,32 @@ def observe_runtime_metadata(
             exc.runtime_metadata_observation = result
             raise
         return result
+
+
+def observe_runtime_metadata(
+    profile: RuntimeProfile, *, phase_deadline, setup_deadline, before_query=None
+) -> RuntimeMetadataObservation:
+    """Privately query five fixed API paths under the original host deadlines.
+
+    The synchronous hook runs through the HTTP reader immediately before each
+    connection. It is trusted coordination, not consent or a sandbox. No fresh
+    allowance is granted for validation, another query or a transport retry.
+    """
+    return _observe(
+        profile,
+        phase_deadline,
+        setup_deadline,
+        before_query,
+        _MetadataRuntime(
+            operations=_OPERATIONS,
+            profile=_profile,
+            projection=_projection,
+            result=_result,
+            invalid=_invalid,
+            clock=monotonic,
+            read=read_engine,
+            response_type=EngineResponse,
+            budget_type=WireBudget,
+            max_wire_bytes=MAX_WIRE_BYTES,
+        ),
+    )
