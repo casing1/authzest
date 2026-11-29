@@ -14,6 +14,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- The HTTP file session and the generated-repair session no longer rebuild every request,
+  response, case and plan contract on each recheck. The rebuild is skipped while those inputs stay
+  byte-identical, and any change still runs it in full
+  ([#230](https://github.com/casing1/authzest/issues/230)). The HTTP session and phase tests run
+  3.6 times faster, and each real `repo-fix` phase spends about four seconds less CPU time.
+- Helpers that had been copied between modules now live in one place each: the file `stat`
+  identity, the duplicate-key JSON hook, the LF-aware unified diff, the typed confirmation prompt,
+  the Engine metadata observer shared by both runtimes and the App Server request guard. Results,
+  error codes and messages are unchanged, and so are the image-pinned files.
+
 ### Removed
 
 - Earlier-stage source modules that no CLI command reached, together with their tests
