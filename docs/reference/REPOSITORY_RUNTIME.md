@@ -2,6 +2,13 @@
 
 [Documentation](../README.md) · English · [한국어](../i18n/ko/reference/REPOSITORY_RUNTIME.md)
 
+> **Removed in [#228](https://github.com/casing1/authzest/issues/228).** `runtime/repository/`, `runner/_repository_staging.py`,
+> `runner/_repository_runtime_profile.py` and `runner/_repository_manifest.py` are no longer in the
+> source tree. `runner/_repository_http.py` remains because the HTTP transport shares its parser.
+> `repo-fix` uses `runtime/repository_http/` and the flow in the
+> [external fix guide](../guides/REPOSITORY_HTTP_FIX.md) instead. This page is kept as a design
+> record.
+
 [#208](https://github.com/casing1/authzest/issues/208) implements selected-byte staging, separate
 T/A/B guest entry sources, scheduled HTTP primitives and strict unexecuted runtime declarations.
 It extends the [S3 contracts](REPOSITORY_VERIFICATION.md) and

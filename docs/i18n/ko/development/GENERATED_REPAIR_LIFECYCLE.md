@@ -8,6 +8,9 @@
 [문서 목차](../INDEX.md) · [오프라인 복사 세션](GENERATED_REPAIR_SESSION.md) ·
 [검증 기반](GENERATED_REPAIR_VERIFICATION.md)
 
+> **[#228](https://github.com/casing1/authzest/issues/228)에서 제거했습니다.** `runner/_generated_repair_lifecycle.py`는 이제 소스에
+> 없으며 이 모델을 쓰던 CLI 명령도 없었습니다. 이 문서는 설계 기록으로 남겨 둡니다.
+
 ## 범위 (2026-11-12 KST)
 
 [#152](https://github.com/casing1/authzest/issues/152)의 또 다른 부분 오프라인 단계입니다.
@@ -22,7 +25,7 @@
 
 ## 모의 순서
 
-[비공개 모듈](../../../../src/authzest/runner/_generated_repair_lifecycle.py)은 데이터 전용 의도를
+비공개 모듈 `_generated_repair_lifecycle.py`는 데이터 전용 의도를
 내보내고 현재 의도에 대한 크기·필드 제한 응답만 받습니다. 이름·nonce·예상 합성 구성은 모델이
 정하며 이벤트가 실행 파일이나 대상을 선택할 수 없습니다. 결과 읽기는 과거 기록이며 현재 시각·
 파일·컨테이너의 새 관찰이 아닙니다.

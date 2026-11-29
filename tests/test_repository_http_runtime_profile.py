@@ -18,7 +18,6 @@ import pytest
 from authzest.codex.contracts import ContractError, canonical, identity
 from authzest.runner import _repository_http_manifest as manifests
 from authzest.runner import _repository_http_runtime_profile as runtime
-from authzest.runner._repository_runtime_profile import RepositoryRuntimeProfile as OldProfile
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = b"from fastapi import FastAPI\napp = FastAPI()\n"
@@ -381,7 +380,6 @@ def test_profile_rejects_wider_or_drifted_declarations(change):
 @pytest.mark.parametrize(
     "change",
     [
-        "old-type",
         "T",
         "path-space",
         "path-comma",
@@ -403,9 +401,7 @@ def test_create_plan_refuses_ambiguous_or_wrong_role_inputs(change):
         "staging_root": "/private/sealed/input",
         "manifest": manifest(),
     }
-    if change == "old-type":
-        profile = OldProfile(profile.payload_json)
-    elif change == "T":
+    if change == "T":
         role = "T"
     elif change == "path-space":
         args["staging_root"] = "/private/sealed space"

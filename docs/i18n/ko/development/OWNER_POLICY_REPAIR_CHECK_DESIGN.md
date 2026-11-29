@@ -10,6 +10,11 @@
 [기존 #80 검사](../reference/OWNER_POLICY_CHECK.md) ·
 [이슈 #81](https://github.com/casing1/authzest/issues/81)
 
+> **[#228](https://github.com/casing1/authzest/issues/228)에서 제거했습니다.** 여기서 설계한 검사
+> (`runner/owner_policy_repair_check.py`와 transport, worker)는 이제 소스에 없습니다.
+> `codex-owner-repair`는 [소유 정책 파일 수정](../reference/OWNER_POLICY_FILE_REPAIR.md) 검사를
+> 씁니다. 이 문서는 설계 기록으로 남겨 둡니다.
+
 ## 상태와 요청하는 결정
 
 아래 과거 설계 본문은 보존합니다. 이후 관리자는

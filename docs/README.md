@@ -31,6 +31,12 @@ selected inputs, T/A/B entry source, bounded HTTP primitives and unexecuted pinn
 Owned inert files and fake peers verify that source; images, direct live phase coordination and the
 external CLI/GUI operator remain pending.
 
+**Unused earlier-stage modules were removed in [#228](https://github.com/casing1/authzest/issues/228).** No CLI command reached the S2
+file-session, S3 test-interface or external runtime foundation modules, the owner case plan, the
+#80 and #81 owned-policy checks, the generated-repair lifecycle model or the endpoint bootstrap.
+`repo-fix` and `codex-owner-repair` use their successors. Their pages stay as design records with a
+removal note.
+
 The earlier [0.1.0 readiness snapshot](releases/0.1.0-READINESS.md) and
 [release notes](releases/0.1.0.md) retain their recorded scope and pending decisions.
 They do not establish publication or external-project end-to-end acceptance.
@@ -350,17 +356,17 @@ docs/
 | Integrated review and prose test draft                                  | [Review demo](guides/REVIEW_DEMO.md)                                       | [통합 검토 시연](i18n/ko/guides/REVIEW_DEMO.md)                                      |
 | Owned report policy and unit-test example                               | [Owner policy](guides/OWNER_POLICY.md)                                     | [소유 보고서 정책](i18n/ko/guides/OWNER_POLICY.md)                                   |
 | Read-only owner-policy Codex review                                     | [Codex owner review](guides/CODEX_OWNER_REVIEW.md)                         | [소유 정책 Codex 검토](i18n/ko/guides/CODEX_OWNER_REVIEW.md)                         |
-| Offline owner-case review and fixed plans                               | [Owner case plan](reference/OWNER_CASE_PLAN.md)                            | [소유 사례 검토 계획](i18n/ko/reference/OWNER_CASE_PLAN.md)                          |
-| Source-only fixed owned-policy check API                                | [Owner policy check](reference/OWNER_POLICY_CHECK.md)                      | [고정 소유 정책 검사](i18n/ko/reference/OWNER_POLICY_CHECK.md)                       |
+| Offline owner-case review and fixed plans (removed)                     | [Owner case plan](reference/OWNER_CASE_PLAN.md)                            | [소유 사례 검토 계획](i18n/ko/reference/OWNER_CASE_PLAN.md)                          |
+| Source-only fixed owned-policy check API (removed)                      | [Owner policy check](reference/OWNER_POLICY_CHECK.md)                      | [고정 소유 정책 검사](i18n/ko/reference/OWNER_POLICY_CHECK.md)                       |
 | Offline owner-policy recommendation API (S1 source)                     | [Recommendation API](reference/OWNER_POLICY_RECOMMENDATION.md)             | [소유 정책 추천 API](i18n/ko/reference/OWNER_POLICY_RECOMMENDATION.md)               |
 | Offline registered repair-pair API (source reference)                   | [Repair-pair API](reference/OWNER_POLICY_REPAIR_PAIR.md)                   | [등록 수정 쌍 API](i18n/ko/reference/OWNER_POLICY_REPAIR_PAIR.md)                    |
 | Registered repair recommendation and sharing (source)                   | [Repair recommendation](reference/OWNER_POLICY_REPAIR_RECOMMENDATION.md)   | [수정 추천과 공유](i18n/ko/reference/OWNER_POLICY_REPAIR_RECOMMENDATION.md)          |
-| Registered repair-policy check API (source; separate controls observed) | [Repair check](reference/OWNER_POLICY_REPAIR_CHECK.md)                     | [등록 수정 정책 검사](i18n/ko/reference/OWNER_POLICY_REPAIR_CHECK.md)                |
+| Registered repair-policy check API (removed; separate controls checked) | [Repair check](reference/OWNER_POLICY_REPAIR_CHECK.md)                     | [등록 수정 정책 검사](i18n/ko/reference/OWNER_POLICY_REPAIR_CHECK.md)                |
 | Owned-file repair API (source; bounded file observation)                | [Owned-file repair](reference/OWNER_POLICY_FILE_REPAIR.md)                 | [소유 파일 수정 API](i18n/ko/reference/OWNER_POLICY_FILE_REPAIR.md)                  |
 | Opt-in owned-file CLI (source; partial installed observation)           | [Owned-file CLI](guides/OWNER_FILE_WORKFLOW.md)                            | [소유 파일 CLI](i18n/ko/guides/OWNER_FILE_WORKFLOW.md)                               |
 | Installed owned-file acceptance runbook and bounded observations        | [Installed-flow acceptance](guides/OWNER_FILE_ACCEPTANCE.md)               | [설치 흐름 수용 검증](i18n/ko/guides/OWNER_FILE_ACCEPTANCE.md)                       |
 | Owned-file apply/check/restore (reviewed design)                        | [Owned-file repair design](development/OWNER_POLICY_FILE_REPAIR_DESIGN.md) | [소유 파일 수정 설계](i18n/ko/development/OWNER_POLICY_FILE_REPAIR_DESIGN.md)        |
-| Dedicated repair-policy fixed check (historical design)                 | [Repair-check design](development/OWNER_POLICY_REPAIR_CHECK_DESIGN.md)     | [수정 정책 고정 검사 설계](i18n/ko/development/OWNER_POLICY_REPAIR_CHECK_DESIGN.md)  |
+| Dedicated repair-policy fixed check (historical design, removed)        | [Repair-check design](development/OWNER_POLICY_REPAIR_CHECK_DESIGN.md)     | [수정 정책 고정 검사 설계](i18n/ko/development/OWNER_POLICY_REPAIR_CHECK_DESIGN.md)  |
 | Test-only owner-policy repair pair (proposed)                           | [Repair-pair design](development/OWNER_POLICY_REPAIR_PAIR_DESIGN.md)       | [테스트 전용 수정 쌍 설계](i18n/ko/development/OWNER_POLICY_REPAIR_PAIR_DESIGN.md)   |
 | Owned policy improvement design (proposed)                              | [Improvement design](development/OWNER_POLICY_IMPROVEMENT_DESIGN.md)       | [소유 정책 개선 설계](i18n/ko/development/OWNER_POLICY_IMPROVEMENT_DESIGN.md)        |
 | External selected-file source/policy proposal CLI                       | [Repository proposals](guides/REPOSITORY_PROPOSALS.md)                     | [외부 저장소 제안](i18n/ko/guides/REPOSITORY_PROPOSALS.md)                           |
@@ -370,14 +376,14 @@ docs/
 | HTTP source-only private files, checkpoints and sealed A inputs         | [HTTP private files](reference/REPOSITORY_HTTP_FILES.md)                   | [HTTP 비공개 파일](i18n/ko/reference/REPOSITORY_HTTP_FILES.md)                       |
 | HTTP profile/client continuity and A/B metadata comparison              | [HTTP runtime](reference/REPOSITORY_HTTP_RUNTIME.md)                       | [HTTP runtime 검사](i18n/ko/reference/REPOSITORY_HTTP_RUNTIME.md)                    |
 | External copy, independent verification and recovery design             | [Repository file workflow](development/REPOSITORY_FILE_WORKFLOW.md)        | [외부 파일 흐름 설계](i18n/ko/development/REPOSITORY_FILE_WORKFLOW.md)               |
-| External live-origin and private file-session API (S2)                  | [Repository file sessions](reference/REPOSITORY_FILE_SESSION.md)           | [외부 비공개 파일 세션](i18n/ko/reference/REPOSITORY_FILE_SESSION.md)                |
-| External test interface and supplied verification contracts (S3)        | [Repository verification](reference/REPOSITORY_VERIFICATION.md)            | [외부 검증 계약](i18n/ko/reference/REPOSITORY_VERIFICATION.md)                       |
-| External sealed inputs and runtime foundation                           | [Repository runtime](reference/REPOSITORY_RUNTIME.md)                      | [외부 런타임 기반](i18n/ko/reference/REPOSITORY_RUNTIME.md)                          |
+| External live-origin and file-session API (S2; session removed)         | [Repository file sessions](reference/REPOSITORY_FILE_SESSION.md)           | [외부 비공개 파일 세션](i18n/ko/reference/REPOSITORY_FILE_SESSION.md)                |
+| External test interface and verification contracts (S3, removed)        | [Repository verification](reference/REPOSITORY_VERIFICATION.md)            | [외부 검증 계약](i18n/ko/reference/REPOSITORY_VERIFICATION.md)                       |
+| External sealed inputs and runtime foundation (removed)                 | [Repository runtime](reference/REPOSITORY_RUNTIME.md)                      | [외부 런타임 기반](i18n/ko/reference/REPOSITORY_RUNTIME.md)                          |
 | Generated PoC/test contract and opt-in Codex request                    | [Generated repair contract](development/GENERATED_REPAIR_CONTRACT.md)      | [생성 PoC/테스트·수정 계약](i18n/ko/development/GENERATED_REPAIR_CONTRACT.md)        |
 | Generated repair offline controls, preview and disabled executor        | [Verification foundation](development/GENERATED_REPAIR_VERIFICATION.md)    | [생성 수정 오프라인 검증 기반](i18n/ko/development/GENERATED_REPAIR_VERIFICATION.md) |
 | Generated repair private-copy byte I/O and retained bookkeeping         | [Private workspace](development/GENERATED_REPAIR_WORKSPACE.md)             | [생성 수정 비공개 파일 기반](i18n/ko/development/GENERATED_REPAIR_WORKSPACE.md)      |
 | Generated repair default and opt-in file decisions                      | [Offline copy session](development/GENERATED_REPAIR_SESSION.md)            | [생성 수정 오프라인 복사 세션](i18n/ko/development/GENERATED_REPAIR_SESSION.md)      |
-| Generated repair pure lifecycle and failure simulation                  | [Lifecycle model](development/GENERATED_REPAIR_LIFECYCLE.md)               | [생성 수정 순수 생명주기 모델](i18n/ko/development/GENERATED_REPAIR_LIFECYCLE.md)    |
+| Generated repair pure lifecycle and failure simulation (removed)        | [Lifecycle model](development/GENERATED_REPAIR_LIFECYCLE.md)               | [생성 수정 순수 생명주기 모델](i18n/ko/development/GENERATED_REPAIR_LIFECYCLE.md)    |
 | Generated repair bounded HTTP relay and supplied-fact bridge            | [HTTP relay](development/GENERATED_REPAIR_HTTP_RELAY.md)                   | [생성 수정 HTTP relay](i18n/ko/development/GENERATED_REPAIR_HTTP_RELAY.md)           |
 | Image-owned guest entry source                                          | [Guest entries](development/GENERATED_REPAIR_GUESTS.md)                    | [이미지 소유 guest 진입점](i18n/ko/development/GENERATED_REPAIR_GUESTS.md)           |
 | Offline runtime profile                                                 | [Runtime profile](development/GENERATED_REPAIR_RUNTIME_PROFILE.md)         | [오프라인 runtime profile](i18n/ko/development/GENERATED_REPAIR_RUNTIME_PROFILE.md)  |

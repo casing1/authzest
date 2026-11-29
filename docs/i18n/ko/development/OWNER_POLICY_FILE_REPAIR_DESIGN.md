@@ -40,9 +40,9 @@
 
 현재 추천 검증기는 등록된 before 후보와 쌍에 대해서만 `registered-change`를 허용하며
 `no-change`와 `unknown`도 정상 결과입니다. 미리보기는 출력 데이터입니다.
-[현재 검사기](../../../../src/authzest/runner/owner_policy_repair_check.py)는 후보 이름을 받고
-[worker](../../../../src/authzest/runner/_owner_policy_repair_worker.py)는 내장 상수를 컴파일합니다.
-그 after 대조군으로는 적용된 파일의 내용이나 실제로 실행한 바이트를 입증할 수 없습니다.
+현재 검사기(`owner_policy_repair_check.py`)는 후보 이름을 받고 worker
+(`_owner_policy_repair_worker.py`)는 내장 상수를 컴파일합니다. 그 after 대조군으로는 적용된 파일의
+내용이나 실제로 실행한 바이트를 입증할 수 없습니다. 두 모듈은 [#228](https://github.com/casing1/authzest/issues/228)에서 제거했습니다.
 
 변경하지 않은 `synthetic-owner-omission-v1` 쌍, 호스트가 도출한 단일 파일 diff,
 [쌍 레지스트리](../reference/OWNER_POLICY_REPAIR_PAIR.md)의 검토된 사례 8개만 사용합니다.

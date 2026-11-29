@@ -8,6 +8,11 @@
 [Documentation index](../README.md) · [Offline case-plan contract](OWNER_CASE_PLAN.md) ·
 [Owner review](../guides/CODEX_OWNER_REVIEW.md) · [Development plan](../development/DEVELOPMENT_PLAN.md)
 
+> **Removed in [#228](https://github.com/casing1/authzest/issues/228).** `runner/owner_policy_check.py` and
+> `runner/_owner_policy_worker.py` are no longer in the source tree; no CLI command used them. The
+> recorded observations in `tests/fixtures/owner_case_review/` are unchanged. This page is kept as a
+> design record.
+
 ## Scope and current state
 
 [#80](https://github.com/casing1/authzest/issues/80) adds a source-only API under

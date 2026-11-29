@@ -32,8 +32,6 @@ def forbid_policy_and_external_effects(monkeypatch):
         assert not targets.intersection(
             {
                 "authzest.codex.app_server",
-                "authzest.runner._owner_policy_worker",
-                "authzest.runner._owner_policy_repair_worker",
                 "authzest.runner._owner_policy_file_worker",
             }
         )

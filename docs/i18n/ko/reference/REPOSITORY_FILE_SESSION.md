@@ -2,6 +2,11 @@
 
 [문서](../INDEX.md) · [English](../../../reference/REPOSITORY_FILE_SESSION.md) · 한국어
 
+> **[#228](https://github.com/casing1/authzest/issues/228)에서 제거했습니다.** `runner/repository_file_session.py`와
+> `runner/_repository_files.py`는 이제 소스에 없습니다. `repo-fix`는
+> [외부 수정 안내](../guides/REPOSITORY_HTTP_FIX.md)의 HTTP 흐름을 씁니다. 이 문서는 설계 기록으로
+> 남겨 둡니다.
+
 이 소스 Python API는 [#204](https://github.com/casing1/authzest/issues/204)와
 [외부 파일 흐름 설계](../development/REPOSITORY_FILE_WORKFLOW.md)의 비공개 **파일 경계**를 구현합니다.
 모델 클라이언트, 대상·테스트 실행, CLI/GUI 조작 흐름, 원본 프로젝트 쓰기는 없습니다. `repo-suggest`는

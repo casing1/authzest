@@ -8,6 +8,9 @@
 [문서 목차](../INDEX.md) · [소유 정책 검토](../guides/CODEX_OWNER_REVIEW.md) ·
 [개발 계획](../development/DEVELOPMENT_PLAN.md)
 
+> **[#228](https://github.com/casing1/authzest/issues/228)에서 제거했습니다.** `codex/owner_case_plan.py`는 이제 소스에 없으며
+> 이를 쓰던 CLI 명령도 없었습니다. 이 문서는 설계 기록으로 남겨 둡니다.
+
 ## 범위와 제공 상태
 
 [#77](https://github.com/casing1/authzest/issues/77)은 미출시 소스의

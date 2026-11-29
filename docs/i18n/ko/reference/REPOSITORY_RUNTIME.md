@@ -2,6 +2,12 @@
 
 [문서](../INDEX.md) · [English](../../../reference/REPOSITORY_RUNTIME.md) · 한국어
 
+> **[#228](https://github.com/casing1/authzest/issues/228)에서 제거했습니다.** `runtime/repository/`, `runner/_repository_staging.py`,
+> `runner/_repository_runtime_profile.py`, `runner/_repository_manifest.py`는 이제 소스에 없습니다.
+> HTTP transport가 parser를 함께 쓰므로 `runner/_repository_http.py`는 남아 있습니다. `repo-fix`는
+> `runtime/repository_http/`와 [외부 수정 안내](../guides/REPOSITORY_HTTP_FIX.md)의 흐름을 씁니다.
+> 이 문서는 설계 기록으로 남겨 둡니다.
+
 [#208](https://github.com/casing1/authzest/issues/208)은 선택한 바이트의 staging, 별도 T/A/B guest
 진입 소스, schedule 기반 HTTP 기본 요소와 실행하지 않은 엄격한 runtime 선언을 구현합니다.
 [외부 파일 흐름 설계](../development/REPOSITORY_FILE_WORKFLOW.md)에 따라

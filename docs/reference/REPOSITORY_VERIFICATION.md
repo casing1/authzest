@@ -2,6 +2,12 @@
 
 [Documentation](../README.md) · English · [한국어](../i18n/ko/reference/REPOSITORY_VERIFICATION.md)
 
+> **Removed in [#228](https://github.com/casing1/authzest/issues/228).** `codex/repository_test_interface.py` and
+> `runner/repository_verification.py` are no longer in the source tree; the case set in
+> `runner/repository_cases.py` remains. `repo-fix` uses the HTTP flow in the
+> [external fix guide](../guides/REPOSITORY_HTTP_FIX.md) instead. This page is kept as a design
+> record.
+
 [#206](https://github.com/casing1/authzest/issues/206) adds pure Python contracts for the
 [external file-workflow design](../development/REPOSITORY_FILE_WORKFLOW.md). It does not start a
 model, import/collect/execute source or tests, launch a guest, read files or authorize writes.

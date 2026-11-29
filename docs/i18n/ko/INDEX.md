@@ -29,6 +29,11 @@ v1.1 전송·파일 조작 흐름 지원이 아닙니다.
 HTTP 처리·미실행 pin 생성 계획을 제공합니다. 비활성 소유 파일과 가짜 peer로 소스를 검사했으며
 이미지·직접 반환한 live phase의 호스트 조정·외부 CLI/GUI 조작 흐름은 미완료입니다.
 
+**쓰이지 않던 이전 단계 모듈은 [#228](https://github.com/casing1/authzest/issues/228)에서 제거했습니다.** S2 파일 세션, S3 테스트
+인터페이스, 외부 런타임 기반, 소유 사례 계획, #80·#81 소유 정책 검사, 생성 수정 생명주기 모델,
+endpoint bootstrap은 어떤 CLI 명령에서도 쓰이지 않았습니다. `repo-fix`와 `codex-owner-repair`는 이를
+대신하는 모듈을 씁니다. 해당 문서는 제거 안내를 붙여 설계 기록으로 남겨 둡니다.
+
 이전 [0.1.0 준비 상태](releases/0.1.0-READINESS.md)와 [릴리스 노트](releases/0.1.0.md)는
 각각 기록된 범위와 미결 결정을 보존합니다. 발행이나 외부 프로젝트 종단간 수용을 입증하지 않습니다.
 
@@ -328,17 +333,17 @@ docs/
 | 통합 검토와 설명문 테스트 초안                     | [Review demo](../../guides/REVIEW_DEMO.md)                                       | [통합 검토 시연](guides/REVIEW_DEMO.md)                                      |
 | 소유 보고서 정책과 단위 테스트 예제                | [Owner policy](../../guides/OWNER_POLICY.md)                                     | [소유 보고서 정책](guides/OWNER_POLICY.md)                                   |
 | 소유 정책의 읽기 전용 Codex 검토                   | [Codex owner review](../../guides/CODEX_OWNER_REVIEW.md)                         | [소유 정책 Codex 검토](guides/CODEX_OWNER_REVIEW.md)                         |
-| 오프라인 소유 사례 검토와 고정 계획                | [Owner case plan](../../reference/OWNER_CASE_PLAN.md)                            | [소유 사례 검토 계획](reference/OWNER_CASE_PLAN.md)                          |
-| 소스 전용 고정 소유 정책 검사 API                  | [Owner policy check](../../reference/OWNER_POLICY_CHECK.md)                      | [고정 소유 정책 검사](reference/OWNER_POLICY_CHECK.md)                       |
+| 오프라인 소유 사례 검토와 고정 계획 (제거됨)       | [Owner case plan](../../reference/OWNER_CASE_PLAN.md)                            | [소유 사례 검토 계획](reference/OWNER_CASE_PLAN.md)                          |
+| 소스 전용 고정 소유 정책 검사 API (제거됨)         | [Owner policy check](../../reference/OWNER_POLICY_CHECK.md)                      | [고정 소유 정책 검사](reference/OWNER_POLICY_CHECK.md)                       |
 | 오프라인 소유 정책 추천 API (S1 소스)              | [Recommendation API](../../reference/OWNER_POLICY_RECOMMENDATION.md)             | [소유 정책 추천 API](reference/OWNER_POLICY_RECOMMENDATION.md)               |
 | 오프라인 등록 수정 쌍 API (소스 참조)              | [Repair-pair API](../../reference/OWNER_POLICY_REPAIR_PAIR.md)                   | [등록 수정 쌍 API](reference/OWNER_POLICY_REPAIR_PAIR.md)                    |
 | 등록 수정 추천과 공유 (소스)                       | [Repair recommendation](../../reference/OWNER_POLICY_REPAIR_RECOMMENDATION.md)   | [수정 추천과 공유](reference/OWNER_POLICY_REPAIR_RECOMMENDATION.md)          |
-| 등록 수정 정책 검사 API (소스; 별도 대조군 관찰)   | [Repair check](../../reference/OWNER_POLICY_REPAIR_CHECK.md)                     | [등록 수정 정책 검사](reference/OWNER_POLICY_REPAIR_CHECK.md)                |
+| 등록 수정 정책 검사 API (제거됨)                   | [Repair check](../../reference/OWNER_POLICY_REPAIR_CHECK.md)                     | [등록 수정 정책 검사](reference/OWNER_POLICY_REPAIR_CHECK.md)                |
 | 소유 파일 수정 API (소스; 제한된 파일 관찰)        | [Owned-file repair](../../reference/OWNER_POLICY_FILE_REPAIR.md)                 | [소유 파일 수정 API](reference/OWNER_POLICY_FILE_REPAIR.md)                  |
 | 선택형 소유 파일 CLI (소스; 부분 설치 관찰)        | [Owned-file CLI](../../guides/OWNER_FILE_WORKFLOW.md)                            | [소유 파일 CLI](guides/OWNER_FILE_WORKFLOW.md)                               |
 | 설치형 소유 파일 수용 검증 runbook과 제한된 관찰   | [Installed-flow acceptance](../../guides/OWNER_FILE_ACCEPTANCE.md)               | [설치 흐름 수용 검증](guides/OWNER_FILE_ACCEPTANCE.md)                       |
 | 소유 파일 적용/검사/복구 (검토한 설계)             | [Owned-file repair design](../../development/OWNER_POLICY_FILE_REPAIR_DESIGN.md) | [소유 파일 수정 설계](development/OWNER_POLICY_FILE_REPAIR_DESIGN.md)        |
-| 전용 수정 정책 고정 검사 (과거 설계)               | [Repair-check design](../../development/OWNER_POLICY_REPAIR_CHECK_DESIGN.md)     | [수정 정책 고정 검사 설계](development/OWNER_POLICY_REPAIR_CHECK_DESIGN.md)  |
+| 전용 수정 정책 고정 검사 (과거 설계, 제거됨)       | [Repair-check design](../../development/OWNER_POLICY_REPAIR_CHECK_DESIGN.md)     | [수정 정책 고정 검사 설계](development/OWNER_POLICY_REPAIR_CHECK_DESIGN.md)  |
 | 테스트 전용 소유 정책 수정 쌍 (제안)               | [Repair-pair design](../../development/OWNER_POLICY_REPAIR_PAIR_DESIGN.md)       | [테스트 전용 수정 쌍 설계](development/OWNER_POLICY_REPAIR_PAIR_DESIGN.md)   |
 | 소유 정책 개선 설계 (제안)                         | [Improvement design](../../development/OWNER_POLICY_IMPROVEMENT_DESIGN.md)       | [소유 정책 개선 설계](development/OWNER_POLICY_IMPROVEMENT_DESIGN.md)        |
 | 외부 선택 파일 소스·정책 제안 CLI                  | [Repository proposals](../../guides/REPOSITORY_PROPOSALS.md)                     | [외부 저장소 제안](guides/REPOSITORY_PROPOSALS.md)                           |
@@ -348,14 +353,14 @@ docs/
 | HTTP 소스 전용 비공개 파일·checkpoint·A 봉인 입력  | [HTTP private files](../../reference/REPOSITORY_HTTP_FILES.md)                   | [HTTP 비공개 파일](reference/REPOSITORY_HTTP_FILES.md)                       |
 | HTTP 프로필·client 연속성과 A/B 메타데이터 비교    | [HTTP runtime](../../reference/REPOSITORY_HTTP_RUNTIME.md)                       | [HTTP runtime 검사](reference/REPOSITORY_HTTP_RUNTIME.md)                    |
 | 외부 복사·독립 검증·복구 설계                      | [Repository file workflow](../../development/REPOSITORY_FILE_WORKFLOW.md)        | [외부 파일 흐름 설계](development/REPOSITORY_FILE_WORKFLOW.md)               |
-| 외부 live-origin·비공개 파일 세션 API (S2)         | [Repository file sessions](../../reference/REPOSITORY_FILE_SESSION.md)           | [외부 비공개 파일 세션](reference/REPOSITORY_FILE_SESSION.md)                |
-| 외부 테스트 인터페이스·제공 자료 검증 계약 (S3)    | [Repository verification](../../reference/REPOSITORY_VERIFICATION.md)            | [외부 검증 계약](reference/REPOSITORY_VERIFICATION.md)                       |
-| 외부 봉인 입력·런타임 기반                         | [Repository runtime](../../reference/REPOSITORY_RUNTIME.md)                      | [외부 런타임 기반](reference/REPOSITORY_RUNTIME.md)                          |
+| 외부 live-origin·파일 세션 API (S2, 세션 제거됨)   | [Repository file sessions](../../reference/REPOSITORY_FILE_SESSION.md)           | [외부 비공개 파일 세션](reference/REPOSITORY_FILE_SESSION.md)                |
+| 외부 테스트 인터페이스·검증 계약 (S3, 제거됨)      | [Repository verification](../../reference/REPOSITORY_VERIFICATION.md)            | [외부 검증 계약](reference/REPOSITORY_VERIFICATION.md)                       |
+| 외부 봉인 입력·런타임 기반 (제거됨)                | [Repository runtime](../../reference/REPOSITORY_RUNTIME.md)                      | [외부 런타임 기반](reference/REPOSITORY_RUNTIME.md)                          |
 | 생성 PoC/테스트 계약과 선택형 Codex 요청           | [Generated repair contract](../../development/GENERATED_REPAIR_CONTRACT.md)      | [생성 PoC/테스트·수정 계약](development/GENERATED_REPAIR_CONTRACT.md)        |
 | 생성 수정 오프라인 대조군·미리보기·비활성 executor | [Verification foundation](../../development/GENERATED_REPAIR_VERIFICATION.md)    | [생성 수정 오프라인 검증 기반](development/GENERATED_REPAIR_VERIFICATION.md) |
 | 생성 수정 비공개 복사본 바이트 I/O·기록 보존       | [Private workspace](../../development/GENERATED_REPAIR_WORKSPACE.md)             | [생성 수정 비공개 파일 기반](development/GENERATED_REPAIR_WORKSPACE.md)      |
 | 생성 수정 기본/opt-in 파일 결정                    | [Offline copy session](../../development/GENERATED_REPAIR_SESSION.md)            | [생성 수정 오프라인 복사 세션](development/GENERATED_REPAIR_SESSION.md)      |
-| 생성 수정 순수 생명주기·실패 모의                  | [Lifecycle model](../../development/GENERATED_REPAIR_LIFECYCLE.md)               | [생성 수정 순수 생명주기 모델](development/GENERATED_REPAIR_LIFECYCLE.md)    |
+| 생성 수정 순수 생명주기·실패 모의 (제거됨)         | [Lifecycle model](../../development/GENERATED_REPAIR_LIFECYCLE.md)               | [생성 수정 순수 생명주기 모델](development/GENERATED_REPAIR_LIFECYCLE.md)    |
 | 생성 수정 제한된 HTTP relay·전달 사실 bridge       | [HTTP relay](../../development/GENERATED_REPAIR_HTTP_RELAY.md)                   | [생성 수정 HTTP relay](development/GENERATED_REPAIR_HTTP_RELAY.md)           |
 | 이미지 소유 guest 진입점 소스                      | [Guest entries](../../development/GENERATED_REPAIR_GUESTS.md)                    | [이미지 소유 guest 진입점](development/GENERATED_REPAIR_GUESTS.md)           |
 | 오프라인 runtime profile                           | [Runtime profile](../../development/GENERATED_REPAIR_RUNTIME_PROFILE.md)         | [오프라인 runtime profile](development/GENERATED_REPAIR_RUNTIME_PROFILE.md)  |

@@ -10,6 +10,12 @@
 [Existing #80 check](../reference/OWNER_POLICY_CHECK.md) ·
 [Issue #81](https://github.com/casing1/authzest/issues/81)
 
+> **Removed in [#228](https://github.com/casing1/authzest/issues/228).** The check designed here
+> (`runner/owner_policy_repair_check.py` with its transport and worker) is no longer in the source
+> tree. `codex-owner-repair` uses the
+> [owned policy file repair](../reference/OWNER_POLICY_FILE_REPAIR.md) check instead. This page is
+> kept as a design record.
+
 ## Status and requested decision
 
 Historical design text below is preserved. The maintainer subsequently

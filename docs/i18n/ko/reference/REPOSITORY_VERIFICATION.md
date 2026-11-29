@@ -2,6 +2,11 @@
 
 [문서](../INDEX.md) · [English](../../../reference/REPOSITORY_VERIFICATION.md) · 한국어
 
+> **[#228](https://github.com/casing1/authzest/issues/228)에서 제거했습니다.** `codex/repository_test_interface.py`와
+> `runner/repository_verification.py`는 이제 소스에 없고, `runner/repository_cases.py`의 사례 집합은
+> 남아 있습니다. `repo-fix`는 [외부 수정 안내](../guides/REPOSITORY_HTTP_FIX.md)의 HTTP 흐름을
+> 씁니다. 이 문서는 설계 기록으로 남겨 둡니다.
+
 [#206](https://github.com/casing1/authzest/issues/206)은
 [외부 파일 흐름 설계](../development/REPOSITORY_FILE_WORKFLOW.md)를 위한 순수 Python 계약을
 추가합니다. 모델을 시작하거나, 소스·테스트를 import/수집/실행하거나, guest를 실행하거나, 파일을

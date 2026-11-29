@@ -8,6 +8,9 @@
 [Documentation index](../README.md) · [Offline copy session](GENERATED_REPAIR_SESSION.md) ·
 [Verification foundation](GENERATED_REPAIR_VERIFICATION.md)
 
+> **Removed in [#228](https://github.com/casing1/authzest/issues/228).** `runner/_generated_repair_lifecycle.py` is no longer in the
+> source tree; no CLI command used the model. This page is kept as a design record.
+
 ## Scope (2026-11-12 KST)
 
 This is another partial offline slice of [#152](https://github.com/casing1/authzest/issues/152).
@@ -23,7 +26,7 @@ No existing registered worker, prompt, dependency, package version or public com
 
 ## Modeled sequence
 
-[The private module](../../src/authzest/runner/_generated_repair_lifecycle.py) emits data-only
+The private module `_generated_repair_lifecycle.py` emits data-only
 intents and accepts bounded, closed replies for the current intent. Names, nonces and expected
 synthetic configurations belong to the model; an event cannot select an executable or target.
 Reading a result is historical bookkeeping, not a new observation of time, files or containers.

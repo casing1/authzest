@@ -8,6 +8,9 @@
 [Documentation index](../README.md) · [Owner review](../guides/CODEX_OWNER_REVIEW.md) ·
 [Development plan](../development/DEVELOPMENT_PLAN.md)
 
+> **Removed in [#228](https://github.com/casing1/authzest/issues/228).** `codex/owner_case_plan.py` is no longer in the source tree;
+> no CLI command used it. This page is kept as a design record.
+
 ## Scope and availability
 
 [#77](https://github.com/casing1/authzest/issues/77) adds a pure Python data API in unreleased source,

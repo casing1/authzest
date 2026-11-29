@@ -42,9 +42,10 @@ remain separate operational decisions. Passing documentation checks does not pro
 
 The current recommendation validator accepts `registered-change` only for the registered before
 candidate and pair; `no-change` and `unknown` remain normal outcomes. Its preview is output data.
-The [current checker](../../src/authzest/runner/owner_policy_repair_check.py) takes a candidate name;
-its [worker](../../src/authzest/runner/_owner_policy_repair_worker.py) compiles embedded constants.
-That after control cannot establish what an applied file contains or which bytes were executed.
+The current checker (`owner_policy_repair_check.py`) takes a candidate name; its worker
+(`_owner_policy_repair_worker.py`) compiles embedded constants. That after control cannot establish
+what an applied file contains or which bytes were executed. Both modules were removed in
+[#228](https://github.com/casing1/authzest/issues/228).
 
 Use only the unchanged `synthetic-owner-omission-v1` pair, host-derived one-file diff and eight reviewed
 cases from the [pair registry](../reference/OWNER_POLICY_REPAIR_PAIR.md). Neither model prose nor a

@@ -99,6 +99,9 @@ information and local endpoint details should remain private; no automatic publi
 
 ### Endpoint-only bootstrap, without invented image IDs
 
+> **Removed in [#228](https://github.com/casing1/authzest/issues/228).** `_generated_repair_bootstrap.py` is no longer in the source
+> tree; no CLI command used it. This section is kept as a design record.
+
 The private `_generated_repair_bootstrap.py` API provides `normalize_engine_bootstrap` for two
 supplied frames and `observe_engine_bootstrap` for the fixed reader. It accepts an explicit canonical
 Unix endpoint without constructing a full `RuntimeProfile`. Only `GET /version` followed by fixed
