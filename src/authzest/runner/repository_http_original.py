@@ -24,6 +24,7 @@ from datetime import UTC, datetime
 from hashlib import sha256
 from pathlib import Path
 
+from authzest._json_object import unique_keys
 from authzest.codex.contracts import canonical
 from authzest.runner._repository_http_phase import RepositoryHttpPhaseResult
 from authzest.runner.repository_http_file_session import RepositoryHttpFileSession
@@ -550,15 +551,7 @@ def _open_folder(path: Path) -> int:
 
 def _load_record(folder: int) -> tuple[dict, bytes, bytes]:
     raw, _ = _read_leaf(folder, _RECORD, MAX_RECORD_BYTES)
-
-    def pairs(items):
-        value = {}
-        for key, child in items:
-            if key in value:
-                raise RepositoryHttpOriginalError("record-duplicate-field")
-            value[key] = child
-        return value
-
+    pairs = unique_keys(lambda: RepositoryHttpOriginalError("record-duplicate-field"))
     try:
         record = json.loads(raw.decode("utf-8"), object_pairs_hook=pairs)
     except (UnicodeError, ValueError) as exc:

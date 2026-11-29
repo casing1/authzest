@@ -12,6 +12,7 @@ from contextlib import suppress
 from dataclasses import dataclass
 from pathlib import Path
 
+from authzest._file_identity import file_identity
 from authzest.codex.owner_policy_repair_pair import build_owner_policy_repair_pair
 
 MAX_SOURCE_BYTES = 32_768
@@ -59,17 +60,7 @@ class FileState:
 
 def _root_identity(info: os.stat_result) -> tuple[int, ...]:
     # Child creation/replacement changes directory timestamps, not session identity.
-    return (info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid)
-
-
-def _identity(info: os.stat_result) -> tuple[int, ...]:
-    return (
-        *_root_identity(info),
-        info.st_nlink,
-        info.st_size,
-        info.st_mtime_ns,
-        info.st_ctime_ns,
-    )
+    return file_identity(info)[:5]
 
 
 def supported() -> bool:
@@ -186,12 +177,12 @@ class PolicyFileWorkspace:
             if (
                 len(data) != before.st_size
                 or len(data) > MAX_SOURCE_BYTES
-                or _identity(os.fstat(fd)) != _identity(before)
+                or file_identity(os.fstat(fd)) != file_identity(before)
             ):
                 raise WorkspaceError("Policy changed during read or exceeded the limit")
-            if _identity(os.stat("policy.py", dir_fd=self._fd, follow_symlinks=False)) != _identity(
-                before
-            ):
+            if file_identity(
+                os.stat("policy.py", dir_fd=self._fd, follow_symlinks=False)
+            ) != file_identity(before):
                 raise WorkspaceError("Policy name no longer identifies the opened file")
             try:
                 if data.decode("utf-8").encode("utf-8") != data:
@@ -199,7 +190,7 @@ class PolicyFileWorkspace:
             except UnicodeError as exc:
                 raise WorkspaceError("Policy source must be exact UTF-8") from exc
             self._check_root()
-            return FileState(data, _identity(before))
+            return FileState(data, file_identity(before))
         finally:
             os.close(fd)
 

@@ -9,10 +9,11 @@ from __future__ import annotations
 import json
 import math
 import re
-from difflib import unified_diff
 from hashlib import sha256
 from typing import Any
 
+from authzest._json_object import unique_keys
+from authzest._text_diff import file_diff
 from authzest.codex.contracts import ContractError
 from authzest.codex.contracts import _text as _contract_text
 
@@ -32,8 +33,11 @@ class ResultViewError(ValueError):
     """A fixed diagnostic with no uploaded text or host path in its message."""
 
 
+_INVALID = "Invalid or unsupported workflow result"
+
+
 def _bad() -> None:
-    raise ResultViewError("Invalid or unsupported workflow result")
+    raise ResultViewError(_INVALID)
 
 
 def _object(value: Any, *, nullable: bool = False) -> dict | None:
@@ -97,13 +101,7 @@ def _failure(value: Any) -> dict | None:
     return {key: _text(value.get(key)) for key in ("stage", "code", "turn_start")}
 
 
-def _unique_pairs(pairs: list[tuple[str, Any]]) -> dict:
-    result = {}
-    for key, value in pairs:
-        if key in result:
-            _bad()
-        result[key] = value
-    return result
+_unique_pairs = unique_keys(lambda: ResultViewError(_INVALID))
 
 
 def _reject_constant(_: str) -> None:
@@ -177,23 +175,6 @@ def _source(value: Any) -> dict | None:
     }
 
 
-def _diff(before: str, after: str, path: str, *, new: bool = False) -> str:
-    # Preserve LF-only source identity and the producer's missing-terminal-LF marker.
-    def lines(text: str) -> list[str]:
-        parts = text.split("\n")
-        return [part + "\n" for part in parts[:-1]] + ([parts[-1]] if parts[-1] else [])
-
-    return "".join(
-        line if line.endswith("\n") else line + "\n\\ No newline at end of file\n"
-        for line in unified_diff(
-            lines(before),
-            lines(after),
-            fromfile="/dev/null" if new else "a/" + path,
-            tofile="b/" + path,
-        )
-    )
-
-
 def _proposal(data: dict, source: dict | None) -> tuple[dict | None, dict | None]:
     generation = _object(data.get("generation"), nullable=True)
     preview = _object(data.get("proposal_preview"), nullable=True)
@@ -265,13 +246,13 @@ def _proposal(data: dict, source: dict | None) -> tuple[dict | None, dict | None
                 "diff": _text(item.get("diff"), limit=65_536, nullable=False),
             }
         )
-    if normalized[1]["diff"] != _diff("", test_text, test_path, new=True):
+    if normalized[1]["diff"] != file_diff("", test_text, test_path, new=True):
         _bad()
     if source is not None:
         before = source["source"]
         if before["sha256"] != before_hash or before["path"] != after_path:
             _bad()
-        if normalized[0]["diff"] != _diff(before["text"], after_text, after_path):
+        if normalized[0]["diff"] != file_diff(before["text"], after_text, after_path):
             _bad()
     return {
         **{key: value for key, value in assessment.items() if key != "status"},

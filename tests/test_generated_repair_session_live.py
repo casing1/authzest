@@ -475,6 +475,32 @@ def test_replacing_valid_context_before_copy_cannot_silently_rebind_session(live
     assert not list(live[5].iterdir())
 
 
+def test_unchanged_context_is_rebuilt_once_but_guard_runs_every_check(live, monkeypatch):
+    value = live[0]
+    value._check_context()
+    rebuilt, guarded = [], []
+    original = session._checked_preview
+    guard = value._runtime_guard
+
+    def counted(preview):
+        rebuilt.append(preview)
+        return original(preview)
+
+    def counted_guard():
+        guarded.append(True)
+        return guard()
+
+    monkeypatch.setattr(session, "_checked_preview", counted)
+    value._runtime_guard = counted_guard
+    value._check_context()
+    value._check_context()
+    assert rebuilt == [] and len(guarded) == 2
+    value._preview = _preview("unknown")
+    with pytest.raises(session.GeneratedRepairSessionError, match="context changed"):
+        value._check_context()
+    assert len(rebuilt) == 1
+
+
 def test_replacing_valid_runtime_profile_cannot_rebind_original_guard(live):
     value = live[0]
     data = profile().to_dict()

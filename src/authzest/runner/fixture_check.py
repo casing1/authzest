@@ -14,6 +14,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter
 
+from authzest._json_object import unique_keys
 from authzest.codex.fixture_draft import FIXTURE_AFTER, FIXTURE_SOURCE
 from authzest.runner._configuration_worker import (
     CHECK_ID,
@@ -121,13 +122,7 @@ async def _exchange(process: asyncio.subprocess.Process, source: bytes) -> bytes
             raise _OutputLimitError
 
 
-def _object(pairs: list[tuple[str, object]]) -> dict:
-    result = {}
-    for key, value in pairs:
-        if key in result:
-            raise ValueError("Duplicate worker field")
-        result[key] = value
-    return result
+_object = unique_keys(lambda: ValueError("Duplicate worker field"))
 
 
 def _invalid_constant(value: str) -> None:

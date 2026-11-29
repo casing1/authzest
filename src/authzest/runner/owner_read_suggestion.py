@@ -10,6 +10,7 @@ import sys
 from collections.abc import Callable
 from typing import Any
 
+from authzest._text_diff import file_diff
 from authzest.codex.contracts import (
     MAX_JSON_BYTES,
     ContractError,
@@ -18,7 +19,6 @@ from authzest.codex.contracts import (
     identity,
 )
 from authzest.codex.fixture_draft import MAX_RETRY_NOTIFICATIONS
-from authzest.codex.generated_repair import _diff
 from authzest.codex.owner_read_suggestion import (
     SOURCE_PATH,
     TEST_PATH,
@@ -107,13 +107,13 @@ def _changes(request: OwnerReadRequest, proposal: dict[str, Any]) -> list[dict[s
             "path": SOURCE_PATH,
             "before_sha256": before["sha256"],
             "after_sha256": content_hash(proposal["source"]),
-            "diff": _diff(before["text"], proposal["source"], SOURCE_PATH),
+            "diff": file_diff(before["text"], proposal["source"], SOURCE_PATH),
         },
         {
             "path": TEST_PATH,
             "before_sha256": None,
             "after_sha256": content_hash(proposal["test"]),
-            "diff": _diff("", proposal["test"], TEST_PATH, new=True),
+            "diff": file_diff("", proposal["test"], TEST_PATH, new=True),
         },
     ]
 

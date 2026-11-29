@@ -10,9 +10,10 @@ from __future__ import annotations
 
 import ast
 from dataclasses import dataclass
-from difflib import unified_diff
 from hashlib import sha256
 from typing import Any
+
+from authzest._text_diff import file_diff
 
 from .contracts import (
     MAX_JSON_BYTES,
@@ -340,22 +341,6 @@ class GeneratedRepairPreview:
         return decode(getattr(self, "payload_json", None))
 
 
-def _diff(before: str, after: str, path: str, *, new: bool = False) -> str:
-    def lines(text: str) -> list[str]:
-        parts = text.split("\n")
-        return [part + "\n" for part in parts[:-1]] + ([parts[-1]] if parts[-1] else [])
-
-    return "".join(
-        line if line.endswith("\n") else line + "\n\\ No newline at end of file\n"
-        for line in unified_diff(
-            lines(before),
-            lines(after),
-            fromfile="/dev/null" if new else "a/" + path,
-            tofile="b/" + path,
-        )
-    )
-
-
 def prepare_generated_repair_preview(
     proposal: GeneratedRepairProposal,
     request: GeneratedRepairRequest,
@@ -377,7 +362,7 @@ def prepare_generated_repair_preview(
                     "path": path,
                     "before_sha256": None if new else _hash(before),
                     "after_sha256": _hash(after),
-                    "diff": _diff(before, after, path, new=new),
+                    "diff": file_diff(before, after, path, new=new),
                     "before_state": "absent-in-planned-copy" if new else "fixed-source-snapshot",
                 }
             )

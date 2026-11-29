@@ -11,6 +11,8 @@ from contextlib import suppress
 from dataclasses import dataclass
 from pathlib import Path
 
+from authzest._file_identity import file_identity
+
 
 class WorkspaceError(RuntimeError):
     """A precondition or bounded workspace operation failed."""
@@ -56,20 +58,6 @@ class CommittedWriteError(WorkspaceError):
 class FileState:
     data: bytes
     identity: tuple[int, ...]
-
-
-def _identity(info: os.stat_result) -> tuple[int, ...]:
-    return (
-        info.st_dev,
-        info.st_ino,
-        info.st_mode,
-        info.st_uid,
-        info.st_gid,
-        info.st_nlink,
-        info.st_size,
-        info.st_mtime_ns,
-        info.st_ctime_ns,
-    )
 
 
 def supported() -> bool:
@@ -163,14 +151,14 @@ class FixtureWorkspace:
                 chunks.append(chunk)
                 remaining -= len(chunk)
             data = b"".join(chunks)
-            if len(data) > 131_072 or _identity(os.fstat(fd)) != _identity(before):
+            if len(data) > 131_072 or file_identity(os.fstat(fd)) != file_identity(before):
                 raise WorkspaceError("Source changed during read or exceeded the limit")
-            if _identity(os.stat("main.py", dir_fd=self._fd, follow_symlinks=False)) != _identity(
-                before
-            ):
+            if file_identity(
+                os.stat("main.py", dir_fd=self._fd, follow_symlinks=False)
+            ) != file_identity(before):
                 raise WorkspaceError("Source name no longer identifies the opened file")
             self._check_root()
-            return FileState(data, _identity(before))
+            return FileState(data, file_identity(before))
         finally:
             os.close(fd)
 

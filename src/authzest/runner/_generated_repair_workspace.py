@@ -19,6 +19,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
+from authzest._file_identity import file_identity
 from authzest.codex.generated_repair import build_generated_repair_request
 from authzest.runner.generated_repair_verification import _checked_preview
 
@@ -71,20 +72,6 @@ class CommittedWriteError(WorkspaceError):
 class FileState:
     data: bytes
     identity: tuple[int, ...]
-
-
-def _identity(info: os.stat_result) -> tuple[int, ...]:
-    return (
-        info.st_dev,
-        info.st_ino,
-        info.st_mode,
-        info.st_uid,
-        info.st_gid,
-        info.st_nlink,
-        info.st_size,
-        info.st_mtime_ns,
-        info.st_ctime_ns,
-    )
 
 
 def supported() -> bool:
@@ -226,14 +213,14 @@ class GeneratedRepairWorkspace:
             not stat.S_ISDIR(opened.st_mode)
             or opened.st_uid != os.geteuid()
             or stat.S_IMODE(opened.st_mode) != 0o700
-            or _identity(opened) != _identity(named)
+            or file_identity(opened) != file_identity(named)
         ):
             raise WorkspaceError("Workspace directory identity or permissions changed")
         return fd, opened, named
 
     def _capture_directory(self, kind: str, *, changing: bool = False) -> None:
         _, opened, _ = self._directory(kind)
-        current = _identity(opened)
+        current = file_identity(opened)
         previous = self._directories.get(kind)
         # Owned child creation changes link count, size and timestamps. Inode,
         # type/mode and ownership must still be the exact held directory.
@@ -247,7 +234,7 @@ class GeneratedRepairWorkspace:
 
     def _check_directories(self) -> None:
         for kind, expected in self._directories.items():
-            if _identity(self._directory(kind)[1]) != expected:
+            if file_identity(self._directory(kind)[1]) != expected:
                 raise WorkspaceError("Workspace directory changed since the last owned operation")
 
     def _location(self, name: str) -> tuple[int, str, str]:
@@ -282,12 +269,13 @@ class GeneratedRepairWorkspace:
                 chunks.append(chunk)
                 remaining -= len(chunk)
             content = b"".join(chunks)
-            expected = _identity(before)
+            expected = file_identity(before)
             if (
                 len(content) != before.st_size
                 or len(content) > maximum
-                or _identity(os.fstat(fd)) != expected
-                or _identity(os.stat(basename, dir_fd=fd_dir, follow_symlinks=False)) != expected
+                or file_identity(os.fstat(fd)) != expected
+                or file_identity(os.stat(basename, dir_fd=fd_dir, follow_symlinks=False))
+                != expected
             ):
                 raise WorkspaceError("Workspace file changed while reading")
             try:
@@ -330,8 +318,8 @@ class GeneratedRepairWorkspace:
                     raise OSError("Incomplete workspace write")
                 pending = pending[written:]
             os.fsync(fd)
-            final = _identity(os.fstat(fd))
-            if _identity(os.stat(basename, dir_fd=fd_dir, follow_symlinks=False)) != final:
+            final = file_identity(os.fstat(fd))
+            if file_identity(os.stat(basename, dir_fd=fd_dir, follow_symlinks=False)) != final:
                 raise WorkspaceError("New workspace name no longer identifies the created file")
             return final
         finally:

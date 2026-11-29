@@ -20,6 +20,7 @@ import time
 from dataclasses import dataclass
 from hashlib import sha256
 
+from authzest._file_identity import file_identity
 from authzest.codex.contracts import canonical
 from authzest.runner._generated_repair_runtime_profile import (
     RuntimeProfile,
@@ -83,20 +84,6 @@ class _Clock:
         return remaining
 
 
-def _identity(value) -> list[int]:
-    return [
-        value.st_dev,
-        value.st_ino,
-        value.st_mode,
-        value.st_uid,
-        value.st_gid,
-        value.st_nlink,
-        value.st_size,
-        value.st_mtime_ns,
-        value.st_ctime_ns,
-    ]
-
-
 def _endpoint_identity(path: str) -> dict:
     """Inspect no-follow names; this is neither peer authentication nor CAS."""
     parts = path.split("/")
@@ -112,7 +99,7 @@ def _endpoint_identity(path: str) -> dict:
             or (value.st_mode & 0o022 and not value.st_mode & stat.S_ISVTX)
         ):
             raise _Failure("unsupported-endpoint-parent")
-        parents.append([parent, _identity(value)[:5]])
+        parents.append([parent, list(file_identity(value))[:5]])
     value = os.lstat(path)
     if (
         not stat.S_ISSOCK(value.st_mode)
@@ -121,7 +108,7 @@ def _endpoint_identity(path: str) -> dict:
     ):
         raise _Failure("unsupported-endpoint-file")
     return {
-        "socket_identity": _identity(value),
+        "socket_identity": list(file_identity(value)),
         "parent_chain_sha256": sha256(
             canonical({"socket_path": path, "parents": parents}).encode("utf-8")
         ).hexdigest(),

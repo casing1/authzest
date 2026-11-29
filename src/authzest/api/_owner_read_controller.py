@@ -13,6 +13,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from time import monotonic
 
+from authzest._json_object import unique_keys
 from authzest.codex.contracts import AdapterConfig, ContractError, canonical, identity
 from authzest.result_viewer import preview_workflow_result
 
@@ -54,13 +55,7 @@ class UIWorkflowError(RuntimeError):
         super().__init__(self.code)
 
 
-def _pairs(items):
-    result = {}
-    for key, value in items:
-        if key in result:
-            raise ValueError("Duplicate JSON member")
-        result[key] = value
-    return result
+_pairs = unique_keys(lambda: ValueError("Duplicate JSON member"))
 
 
 def _constant(_):

@@ -11,11 +11,11 @@ import ast
 import unicodedata
 import warnings
 from dataclasses import asdict, dataclass
-from difflib import unified_diff
 from hashlib import sha256
 from pathlib import Path, PurePosixPath
 from typing import Any
 
+from authzest._text_diff import text_diff
 from authzest.analyzer.repository_input import RepositoryInput
 from authzest.codex.contracts import (
     AdapterConfig,
@@ -358,19 +358,6 @@ def validate_repository_response(raw: str, request: RepositoryProposalRequest) -
     return response
 
 
-def _diff(before: str, after: str, before_path: str, after_path: str) -> str:
-    def lines(text: str) -> list[str]:
-        parts = text.split("\n")
-        return [part + "\n" for part in parts[:-1]] + ([parts[-1]] if parts[-1] else [])
-
-    return "".join(
-        line if line.endswith("\n") else line + "\n\\ No newline at end of file\n"
-        for line in unified_diff(
-            lines(before), lines(after), fromfile=before_path, tofile=after_path
-        )
-    )
-
-
 def prepare_repository_preview(response: dict, request: RepositoryProposalRequest) -> dict:
     """Derive exact source and empty-artifact test differences; no target files opened."""
     checked = validate_repository_response(canonical(response), request)
@@ -402,7 +389,9 @@ def prepare_repository_preview(response: dict, request: RepositoryProposalReques
                 "before_text": source["text"],
                 "after_text": change["after_text"],
                 "basis": "captured-source",
-                "diff": _diff(source["text"], change["after_text"], source["path"], source["path"]),
+                "diff": text_diff(
+                    source["text"], change["after_text"], source["path"], source["path"]
+                ),
             },
             {
                 "path": TEST_PATH,
@@ -411,7 +400,7 @@ def prepare_repository_preview(response: dict, request: RepositoryProposalReques
                 "before_text": None,
                 "after_text": change["test_text"],
                 "basis": "empty-artifact-not-target-file",
-                "diff": _diff("", change["test_text"], "<uninspected-test-path>", TEST_PATH),
+                "diff": text_diff("", change["test_text"], "<uninspected-test-path>", TEST_PATH),
             },
         ]
     return preview

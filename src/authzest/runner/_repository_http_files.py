@@ -18,6 +18,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
+from authzest._file_identity import file_identity
 from authzest.codex.contracts import ContractError
 from authzest.codex.repository_http_proposal import validate_repository_http_options
 
@@ -77,20 +78,6 @@ class _Directory:
     parent: int
     name: str
     identity: tuple[int, ...]
-
-
-def _identity(info: os.stat_result) -> tuple[int, ...]:
-    return (
-        info.st_dev,
-        info.st_ino,
-        info.st_mode,
-        info.st_uid,
-        info.st_gid,
-        info.st_nlink,
-        info.st_size,
-        info.st_mtime_ns,
-        info.st_ctime_ns,
-    )
 
 
 def supported() -> bool:
@@ -353,7 +340,7 @@ class RepositoryHttpFiles:
             info = os.fstat(fd)
             if not stat.S_ISDIR(info.st_mode):
                 raise RepositoryHttpFilesError("Private parent must contain real directories")
-            self._parents.append((parent, name, fd, _identity(info)[:5]))
+            self._parents.append((parent, name, fd, file_identity(info)[:5]))
             parent = fd
         info = os.fstat(parent)
         if not (
@@ -369,13 +356,14 @@ class RepositoryHttpFiles:
     def _check_parents(self) -> None:
         for parent, name, fd, expected in self._parents:
             if (
-                _identity(os.fstat(fd))[:5] != expected
-                or _identity(os.stat(name, dir_fd=parent, follow_symlinks=False))[:5] != expected
+                file_identity(os.fstat(fd))[:5] != expected
+                or file_identity(os.stat(name, dir_fd=parent, follow_symlinks=False))[:5]
+                != expected
             ):
                 raise RepositoryHttpFilesError("Private parent identity changed")
 
     def _open_directory(self, relative: str, parent: int, name: str) -> None:
-        named = _identity(os.stat(name, dir_fd=parent, follow_symlinks=False))
+        named = file_identity(os.stat(name, dir_fd=parent, follow_symlinks=False))
         fd = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=parent)
         self._fds.append(fd)
         info = os.fstat(fd)
@@ -383,19 +371,19 @@ class RepositoryHttpFiles:
             not stat.S_ISDIR(info.st_mode)
             or info.st_uid != os.geteuid()
             or stat.S_IMODE(info.st_mode) != 0o700
-            or _identity(info) != named
+            or file_identity(info) != named
         ):
             raise RepositoryHttpFilesError("Private directory changed or is not private")
-        self._dirs[relative] = _Directory(fd, parent, name, _identity(info))
+        self._dirs[relative] = _Directory(fd, parent, name, file_identity(info))
         self._entries[relative] = set()
 
     def _refresh(self, relative: str) -> None:
         previous = self._dirs[relative]
         info = os.fstat(previous.fd)
-        current = _identity(info)
+        current = file_identity(info)
         if (
             current[:5] != previous.identity[:5]
-            or _identity(os.stat(previous.name, dir_fd=previous.parent, follow_symlinks=False))
+            or file_identity(os.stat(previous.name, dir_fd=previous.parent, follow_symlinks=False))
             != current
         ):
             raise RepositoryHttpFilesError("Private directory identity changed during own write")
@@ -405,8 +393,8 @@ class RepositoryHttpFiles:
         self._check_parents()
         for relative, directory in self._dirs.items():
             if (
-                _identity(os.fstat(directory.fd)) != directory.identity
-                or _identity(
+                file_identity(os.fstat(directory.fd)) != directory.identity
+                or file_identity(
                     os.stat(directory.name, dir_fd=directory.parent, follow_symlinks=False)
                 )
                 != directory.identity
@@ -431,7 +419,7 @@ class RepositoryHttpFiles:
         fd = os.open(basename, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=parent)
         try:
             info = os.fstat(fd)
-            before = _identity(info)
+            before = file_identity(info)
             if (
                 not stat.S_ISREG(info.st_mode)
                 or stat.S_IMODE(info.st_mode) != 0o600
@@ -451,8 +439,8 @@ class RepositoryHttpFiles:
             if (
                 len(raw) != info.st_size
                 or len(raw) > maximum
-                or _identity(os.fstat(fd)) != before
-                or _identity(os.stat(basename, dir_fd=parent, follow_symlinks=False)) != before
+                or file_identity(os.fstat(fd)) != before
+                or file_identity(os.stat(basename, dir_fd=parent, follow_symlinks=False)) != before
             ):
                 raise RepositoryHttpFilesError("Private file changed during readback")
             return _File(bytes(raw), before)
@@ -478,8 +466,8 @@ class RepositoryHttpFiles:
                     raise OSError("Incomplete private file write")
                 pending = pending[written:]
             os.fsync(fd)
-            result = _identity(os.fstat(fd))
-            if _identity(os.stat(basename, dir_fd=parent, follow_symlinks=False)) != result:
+            result = file_identity(os.fstat(fd))
+            if file_identity(os.stat(basename, dir_fd=parent, follow_symlinks=False)) != result:
                 raise RepositoryHttpFilesError("New private file identity changed")
             return result
         finally:

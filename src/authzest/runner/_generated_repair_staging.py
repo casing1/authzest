@@ -16,6 +16,7 @@ import uuid
 from dataclasses import dataclass
 from pathlib import Path
 
+from authzest._file_identity import file_identity
 from authzest.codex.contracts import canonical, decode, identity
 from authzest.runner._generated_repair_runtime_profile import build_container_create_plan
 from authzest.runner._generated_repair_workspace import (
@@ -23,7 +24,6 @@ from authzest.runner._generated_repair_workspace import (
     MAX_SOURCE_BYTES,
     FileState,
     GeneratedRepairWorkspace,
-    _identity,
 )
 from authzest.runner._generated_repair_workspace import supported as workspace_supported
 
@@ -136,7 +136,7 @@ class GeneratedRepairInputStage:
             self._fds["parent"] = self._open_fd(
                 self._parent_path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_NONBLOCK
             )
-            self._parent_identity = _identity(os.fstat(self._fds["parent"]))[:5]
+            self._parent_identity = file_identity(os.fstat(self._fds["parent"]))[:5]
             self._check_parent()
             stage = "allocation-guard"
             if _before_create is not None:
@@ -281,8 +281,8 @@ class GeneratedRepairInputStage:
         named = os.stat(self._parent_path, follow_symlinks=False)
         if (
             not stat.S_ISDIR(opened.st_mode)
-            or _identity(opened)[:5] != self._parent_identity
-            or _identity(named)[:5] != self._parent_identity
+            or file_identity(opened)[:5] != self._parent_identity
+            or file_identity(named)[:5] != self._parent_identity
         ):
             raise StageError("Original parent identity changed")
 
@@ -323,13 +323,13 @@ class GeneratedRepairInputStage:
             not stat.S_ISDIR(opened.st_mode)
             or opened.st_uid != os.geteuid()
             or stat.S_IMODE(opened.st_mode) != self._modes[kind]
-            or _identity(opened) != _identity(named)
+            or file_identity(opened) != file_identity(named)
         ):
             raise StageError("Stage directory identity or permissions changed")
         return opened
 
     def _refresh(self, kind: str, *, changing=False, mode_changed=False) -> None:
-        current = _identity(self._directory(kind))
+        current = file_identity(self._directory(kind))
         previous = self._directories.get(kind)
         if previous is not None:
             stable = (0, 1, 3, 4) if mode_changed else (0, 1, 2, 3, 4)
@@ -341,7 +341,7 @@ class GeneratedRepairInputStage:
 
     def _membership(self, kind: str) -> None:
         expected = self._members[kind]
-        directory_pin = _identity(self._directory(kind))
+        directory_pin = file_identity(self._directory(kind))
         seen = set()
         try:
             iterator = os.scandir(self._fds[kind])
@@ -375,7 +375,7 @@ class GeneratedRepairInputStage:
             self._close_resource(closer, failure)
         if seen != expected:
             raise StageError("Stage directory membership changed")
-        if _identity(self._directory(kind)) != directory_pin:
+        if file_identity(self._directory(kind)) != directory_pin:
             raise StageError("Stage directory changed during enumeration")
 
     def _location(self, name: str) -> tuple[str, str]:
@@ -414,12 +414,13 @@ class GeneratedRepairInputStage:
                 chunks.append(chunk)
                 remaining -= len(chunk)
             content = b"".join(chunks)
-            pin = _identity(before)
+            pin = file_identity(before)
             if (
                 len(content) != before.st_size
                 or len(content) > limit
-                or _identity(os.fstat(fd)) != pin
-                or _identity(os.stat(leaf, dir_fd=self._fds[kind], follow_symlinks=False)) != pin
+                or file_identity(os.fstat(fd)) != pin
+                or file_identity(os.stat(leaf, dir_fd=self._fds[kind], follow_symlinks=False))
+                != pin
             ):
                 raise StageError("Stage file changed while reading")
             content.decode("utf-8", errors="strict")
@@ -429,20 +430,20 @@ class GeneratedRepairInputStage:
             raise
         finally:
             self._close_resource(lambda: os.close(fd), failure)
-        if _identity(os.stat(leaf, dir_fd=self._fds[kind], follow_symlinks=False)) != pin:
+        if file_identity(os.stat(leaf, dir_fd=self._fds[kind], follow_symlinks=False)) != pin:
             raise StageError("Stage file changed after descriptor closure")
         return result
 
     def _assert_stage(self) -> None:
         for kind, pin in self._directories.items():
-            if _identity(self._directory(kind)) != pin:
+            if file_identity(self._directory(kind)) != pin:
                 raise StageError("Stage directory checkpoint changed")
             self._membership(kind)
         for name, pin in self._tracked.items():
             if self._read(name) != pin:
                 raise StageError("Stage file checkpoint changed")
         for kind, pin in self._directories.items():
-            if _identity(self._directory(kind)) != pin:
+            if file_identity(self._directory(kind)) != pin:
                 raise StageError("Stage directory changed during verification")
             self._membership(kind)
 
@@ -488,8 +489,8 @@ class GeneratedRepairInputStage:
                 pending = pending[written:]
             os.fchmod(fd, 0o600 if name == "record.json" else 0o444)
             os.fsync(fd)
-            pin = _identity(os.fstat(fd))
-            if _identity(os.stat(leaf, dir_fd=self._fds[kind], follow_symlinks=False)) != pin:
+            pin = file_identity(os.fstat(fd))
+            if file_identity(os.stat(leaf, dir_fd=self._fds[kind], follow_symlinks=False)) != pin:
                 raise StageError("Created stage file name changed")
         except BaseException as exc:
             failure = exc
