@@ -9,6 +9,11 @@
 [검토한 설계](../development/OWNER_POLICY_REPAIR_CHECK_DESIGN.md) ·
 [등록 수정 쌍](OWNER_POLICY_REPAIR_PAIR.md) · [추천](OWNER_POLICY_REPAIR_RECOMMENDATION.md)
 
+> **[#228](https://github.com/casing1/authzest/issues/228)에서 제거했습니다.** `runner/owner_policy_repair_check.py`,
+> `runner/_owner_policy_repair_transport.py`, `runner/_owner_policy_repair_worker.py`는 이제 소스에
+> 없습니다. `codex-owner-repair`는 [소유 정책 파일 수정](OWNER_POLICY_FILE_REPAIR.md) 검사를 씁니다.
+> 이 문서는 설계 기록으로 남겨 둡니다.
+
 ## 가용성과 근거 (2026-10-29 KST)
 
 [PR #110](https://github.com/casing1/authzest/pull/110)의 미출시 소스 구현은

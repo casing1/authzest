@@ -14,7 +14,13 @@ AuthZest의 주요 변경사항을 기록합니다.
 
 ## [Unreleased]
 
-아래 0.1.0 항목 이후의 변경은 아직 없습니다.
+### 제거
+
+- 어떤 CLI 명령에서도 쓰이지 않던 이전 단계 소스 모듈과 그 테스트를 지웠습니다
+  ([#228](https://github.com/casing1/authzest/issues/228)). S2–S4 외부 저장소 모듈과 `runtime/repository/`, 소유 사례 계획을 포함한 #80·#81
+  소유 정책 검사, 생성 수정 생명주기 모델과 endpoint bootstrap입니다. `repo-fix`, `repo-restore`,
+  `codex-owner-repair`를 비롯한 다른 명령과 이미지에 고정된 파일은 바뀌지 않았습니다. 해당 문서는
+  설계 기록으로 남겨 둡니다.
 
 ## [0.1.0] - 2026-11-26
 

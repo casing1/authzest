@@ -13,7 +13,6 @@ import pytest
 from authzest.analyzer.repository_input import CapturedFile, RepositoryInput
 from authzest.codex import repository_http_proposal as contract
 from authzest.codex import repository_proposal as legacy
-from authzest.codex import repository_test_interface as test_interface
 from authzest.codex.contracts import ContractError, canonical, identity
 
 SOURCE = (
@@ -144,25 +143,15 @@ def test_response_is_bound_to_this_mode_and_request(request_data, field):
 
 def test_old_modes_cannot_be_silently_rewrapped_as_http_requests(request_data):
     previous = legacy.build_repository_request(_snapshot(), "offline-model")
-    previous_test = test_interface.build_repository_test_request(previous, entry_source="main.py")
-    old_json, test_json = previous.payload_json, previous_test.payload_json
-    for old in (previous, previous_test, previous.to_dict(), request_data.to_dict()):
+    old_json = previous.payload_json
+    for old in (previous, previous.to_dict(), request_data.to_dict()):
         with pytest.raises(ContractError):
             contract.validate_repository_http_request(old)
-    for old_json_value in (old_json, test_json):
-        with pytest.raises(ContractError):
-            contract.validate_repository_http_request(
-                contract.RepositoryHttpRequest(old_json_value)
-            )
+    with pytest.raises(ContractError):
+        contract.validate_repository_http_request(contract.RepositoryHttpRequest(old_json))
     with pytest.raises(ContractError):
         legacy.validate_repository_request(request_data)
-    with pytest.raises(ContractError):
-        test_interface.validate_repository_test_request(request_data)
     assert legacy.build_repository_request(_snapshot(), "offline-model").payload_json == old_json
-    assert (
-        test_interface.build_repository_test_request(previous, entry_source="main.py").payload_json
-        == test_json
-    )
 
 
 @pytest.mark.parametrize(

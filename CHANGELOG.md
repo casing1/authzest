@@ -14,7 +14,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-No changes after the 0.1.0 entries below yet.
+### Removed
+
+- Earlier-stage source modules that no CLI command reached, together with their tests
+  ([#228](https://github.com/casing1/authzest/issues/228)): the S2–S4 external repository modules with `runtime/repository/`, the #80 and #81
+  owned-policy checks with the owner case plan, and the generated-repair lifecycle model and
+  endpoint bootstrap. `repo-fix`, `repo-restore`, `codex-owner-repair` and the other commands are
+  unchanged, and so are the image-pinned files. Their pages stay as design records.
 
 ## [0.1.0] - 2026-11-26
 

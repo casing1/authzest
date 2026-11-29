@@ -12,7 +12,6 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from runtime.repository import relay_launcher as launcher
 
 from authzest.runner import _repository_http as codec
 
@@ -433,94 +432,12 @@ def test_same_stream_is_never_sent_twice():
     assert capture["records"][1]["fact"] is None
 
 
-def test_launcher_stdin_is_bounded_and_charged_to_existing_deadline():
-    calls = []
-
-    def read(maximum):
-        calls.append(maximum)
-        return json.dumps(_schedule()).encode()
-
-    result = launcher.read_schedule(read, codec=codec, phase_deadline=40, clock=lambda: 0)
-    assert result == _schedule()
-    assert calls == [codec.MAX_SCHEDULE_BYTES + 1]
-    with pytest.raises(ValueError):
-        launcher.read_schedule(
-            lambda _: b" " * (codec.MAX_SCHEDULE_BYTES + 1),
-            codec=codec,
-            phase_deadline=40,
-            clock=lambda: 0,
-        )
-    times = iter([0, 40])
-    with pytest.raises(TimeoutError):
-        launcher.read_schedule(read, codec=codec, phase_deadline=40, clock=lambda: next(times))
-
-
-def test_launcher_uses_one_connection_and_original_deadline():
-    raw_streams = []
-    state = {"now": 10}
-
-    class Raw(Stream):
-        def connect(self, address):
-            assert address == ("127.0.0.1", 8765)
-            state["now"] += 1
-
-    def fake_socket(family, kind):
-        assert (family, kind) == (2, 1)
-        stream = Raw(_wire())
-        raw_streams.append(stream)
-        return stream
-
-    result = launcher.capture_relay(
-        _schedule(),
-        phase_deadline=50,
-        codec=codec,
-        socket_factory=fake_socket,
-        af_inet=2,
-        sock_stream=1,
-        clock=lambda: state["now"],
-    ).to_dict()
-    assert result["status"] == "complete"
-    assert len(raw_streams) == 4
-    assert all(stream.closed == 1 for stream in raw_streams)
-    assert raw_streams[-1].timeouts[-1] == 36
-    assert raw_streams[0].timeouts[2] == 39  # connect time was charged before send
-
-
-@pytest.mark.parametrize(
-    "text",
-    ["0", "40001", "040", "1.0", "-1", "x" * 10000],
-    ids=["zero", "above-limit", "leading-zero", "fractional", "negative", "oversize-duration"],
-)
-def test_launcher_duration_is_not_a_new_or_unbounded_phase(text):
-    with pytest.raises(ValueError):
-        launcher.parse_remaining_ms(text)
-
-
-def test_output_is_bounded_raw_json_and_not_execution_proof():
-    capture = codec.RepositoryRelayCapture(
-        json.dumps(_capture([Stream(_wire()) for _ in range(4)]))
-    )
-    writes = []
-    assert launcher.emit_capture(capture, lambda value: writes.append(value) or len(value)) == 0
-    assert len(writes[0]) <= codec.MAX_CAPTURE_BYTES
-    assert json.loads(writes[0])["execution_status"] == "not-established"
-    with pytest.raises(ValueError):
-        launcher.emit_capture(capture, lambda _: None)
-
-
 @pytest.mark.parametrize("bad", [True, None, float("nan"), float("inf"), -1, 2**49])
 def test_invalid_clock_or_deadline_never_opens_a_stream(bad):
     with pytest.raises(codec.HTTPProfileError):
         _capture([], clock=lambda: bad)
     with pytest.raises(codec.HTTPProfileError):
         _capture([], phase_deadline=bad)
-    with pytest.raises(ValueError):
-        launcher.read_schedule(
-            lambda _: pytest.fail("clock must fail before stdin"),
-            codec=codec,
-            phase_deadline=40,
-            clock=lambda: bad,
-        )
 
 
 def test_clock_failure_after_acquisition_cannot_skip_close():
@@ -602,24 +519,3 @@ def test_schedule_is_frozen_before_collaborator_can_mutate_it():
     ).to_dict()
     assert result["status"] == "complete"
     assert streams[1].sent[0].startswith(b"GET /objects/1 HTTP/1.1\r\n")
-
-
-def test_launcher_connection_error_closes_allocated_raw_socket():
-    raw = Stream(_wire())
-
-    def connect(_):
-        raise OSError("private target")
-
-    raw.connect = connect
-    result = launcher.capture_relay(
-        _schedule(),
-        phase_deadline=40,
-        codec=codec,
-        socket_factory=lambda *_: raw,
-        af_inet=2,
-        sock_stream=1,
-        clock=lambda: 0,
-    ).to_dict()
-    assert result["status"] == "partial"
-    assert raw.closed == 1 and raw.sent == []
-    assert result["records"][1]["dispatch_status"] == "not-dispatched"

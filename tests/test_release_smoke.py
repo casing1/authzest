@@ -33,8 +33,7 @@ def forbid_live_preview_effects(monkeypatch: pytest.MonkeyPatch) -> None:
         assert not targets.intersection(
             {
                 "authzest.codex.app_server",
-                "authzest.runner._owner_policy_worker",
-                "authzest.runner._owner_policy_repair_worker",
+                "authzest.runner._owner_policy_file_worker",
             }
         )
         return original_import(name, globals, locals, fromlist, level)

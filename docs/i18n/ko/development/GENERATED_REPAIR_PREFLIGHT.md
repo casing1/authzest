@@ -88,6 +88,9 @@ runtime은 미실행입니다. 출력 JSON은 과거 데이터이지 재개 가�
 
 ### 이미지 ID를 만들지 않는 endpoint 전용 bootstrap
 
+> **[#228](https://github.com/casing1/authzest/issues/228)에서 제거했습니다.** `_generated_repair_bootstrap.py`는 이제 소스에
+> 없으며 이를 쓰던 CLI 명령도 없었습니다. 이 절은 설계 기록으로 남겨 둡니다.
+
 비공개 `_generated_repair_bootstrap.py` API는 전달 프레임 2개의 `normalize_engine_bootstrap`과 고정
 reader용 `observe_engine_bootstrap`을 제공합니다. 명시적인 canonical Unix endpoint를 받으며 전체
 `RuntimeProfile`은 생성하지 않습니다. `GET /version` 다음 고정 `GET /v1.51/info`만 허용하고 두 번째

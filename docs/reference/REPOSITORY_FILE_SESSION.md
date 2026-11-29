@@ -2,6 +2,11 @@
 
 [Documentation](../README.md) · English · [한국어](../i18n/ko/reference/REPOSITORY_FILE_SESSION.md)
 
+> **Removed in [#228](https://github.com/casing1/authzest/issues/228).** `runner/repository_file_session.py` and
+> `runner/_repository_files.py` are no longer in the source tree. `repo-fix` uses the HTTP flow in
+> the [external fix guide](../guides/REPOSITORY_HTTP_FIX.md) instead. This page is kept as a design
+> record.
+
 This source Python API implements the private **file boundary** from
 [#204](https://github.com/casing1/authzest/issues/204) and the
 [external file-workflow design](../development/REPOSITORY_FILE_WORKFLOW.md). It has no model client,

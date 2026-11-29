@@ -47,8 +47,8 @@ jobs:
         run: python -m pytest tests/test_generated_repair_controls.py
       - name: Check inert external-copy contracts without target filesystem access
         run: python -m pytest tests/test_repository_copy_plan.py
-      - name: Check pure external interfaces and supplied verification contracts
-        run: python -m pytest tests/test_repository_test_interface.py tests/test_repository_cases.py tests/test_repository_verification.py tests/test_repository_verification_failures.py
+      - name: Check supplied external case contracts
+        run: python -m pytest tests/test_repository_cases.py
       - name: Check distinct HTTP PoC contracts without a provider or target
         run: python -m pytest tests/test_repository_http_proposal.py
       - name: Check HTTP policy and A/B preparation with fake collaborators
@@ -63,10 +63,10 @@ jobs:
         run: python -m pytest tests/test_repository_http_phase.py tests/test_generated_repair_process_input.py
       - name: Check repo-fix flow and original backup/recovery with owned files and fakes
         run: python -m pytest tests/test_repository_http_fix.py tests/test_repository_http_original.py tests/test_repository_http_result_viewer.py
-      - name: Check external private file decisions with owned inert temporary files
-        run: python -m pytest tests/test_repository_origin.py tests/test_repository_files.py tests/test_repository_file_session.py tests/test_repository_session_failures.py
-      - name: Check external runtime foundation with inert files and fake guest peers
-        run: python -m pytest tests/test_repository_runtime_checkpoint.py tests/test_repository_staging.py tests/test_repository_staging_failures.py tests/test_repository_runtime_profile.py tests/test_repository_http.py tests/test_repository_guest_entry.py
+      - name: Check external origin capture with owned inert temporary files
+        run: python -m pytest tests/test_repository_origin.py
+      - name: Check the shared HTTP codec with fake streams
+        run: python -m pytest tests/test_repository_http.py
       - name: Check private workspace in a fresh Python interpreter
         run: python -m pytest tests/test_generated_repair_workspace.py
       - name: Check workspace failure paths in another fresh Python interpreter
@@ -75,10 +75,6 @@ jobs:
         run: python -m pytest tests/test_generated_repair_session.py
       - name: Check session refusal paths in another fresh Python interpreter
         run: python -m pytest tests/test_generated_repair_session_failures.py
-      - name: Check pure lifecycle model in a fresh Python interpreter
-        run: python -m pytest tests/test_generated_repair_lifecycle.py
-      - name: Check lifecycle failure paths in another fresh Python interpreter
-        run: python -m pytest tests/test_generated_repair_lifecycle_failures.py
       - name: Check maintained relay in a fresh Python interpreter
         run: python -m pytest tests/test_generated_repair_http.py
       - name: Check relay refusal paths in another fresh Python interpreter
@@ -99,10 +95,6 @@ jobs:
         run: python -m pytest tests/test_generated_repair_engine_http.py tests/test_generated_repair_engine_http_failures.py
       - name: Check runtime metadata with supplied frames only
         run: python -m pytest tests/test_generated_repair_preflight.py tests/test_generated_repair_preflight_failures.py
-      - name: Check endpoint bootstrap with synthetic frames and memory sockets
-        run: python -m pytest tests/test_generated_repair_bootstrap.py
-      - name: Check endpoint bootstrap refusal paths in a fresh interpreter
-        run: python -m pytest tests/test_generated_repair_bootstrap_failures.py
       - name: Check pinned image inputs without an engine or package installation
         run: python -m pytest tests/test_generated_image_inputs.py
       - name: Check image input refusal paths in a fresh interpreter
@@ -145,7 +137,6 @@ jobs:
           tests/test_generated_repair_scenario.py
           tests/test_generated_repair.py
           tests/test_repository_copy_plan.py
-          tests/test_repository_test_interface.py
           tests/test_repository_http_proposal.py
           tests/test_repository_http_cases.py
           tests/test_repository_http_verification.py
@@ -170,19 +161,13 @@ jobs:
           tests/test_repository_http_container_inspect.py
           tests/test_repository_http_runtime_connection.py
           tests/test_repository_cases.py
-          tests/test_repository_verification.py
-          tests/test_repository_verification_failures.py
-          tests/test_repository_runtime_profile.py
           tests/test_repository_http.py
-          tests/test_repository_guest_entry.py
           tests/test_generated_repair_controls.py
           tests/test_generated_repair_verification.py
           tests/test_generated_repair_workspace.py
           tests/test_generated_repair_workspace_failures.py
           tests/test_generated_repair_session.py
           tests/test_generated_repair_session_failures.py
-          tests/test_generated_repair_lifecycle.py
-          tests/test_generated_repair_lifecycle_failures.py
           tests/test_generated_repair_http.py
           tests/test_generated_repair_http_failures.py
           tests/test_generated_repair_guest.py
@@ -195,8 +180,6 @@ jobs:
           tests/test_generated_repair_engine_http_failures.py
           tests/test_generated_repair_preflight.py
           tests/test_generated_repair_preflight_failures.py
-          tests/test_generated_repair_bootstrap.py
-          tests/test_generated_repair_bootstrap_failures.py
           tests/test_generated_image_inputs.py
           tests/test_generated_image_inputs_failures.py
           tests/test_generated_image_context.py
@@ -207,7 +190,6 @@ jobs:
           tests/test_generated_repair_output.py
           tests/test_result_viewer.py tests/test_api_results.py
           tests/test_cli_output.py
-          tests/test_owner_case_plan.py
           tests/test_owner_policy_recommendation.py
           tests/test_codex_owner_repair_cli.py
           tests/test_codex_owner_file_cli.py

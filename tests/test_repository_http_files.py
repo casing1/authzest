@@ -710,15 +710,11 @@ def test_supported_flat_http_source_spellings_remain_exact(parent, filename):
         assert set(ws.identities) == set(materials(source))
 
 
-def test_http_and_older_material_layouts_do_not_adopt_each_other(parent):
-    from authzest.runner._repository_files import RepositoryFiles, RepositoryFilesError
-
+def test_http_files_refuse_the_older_material_layout(parent):
     old = materials()
     old.update({TEST: b"inert test", "evidence/test.txt": b"inert test"})
     with pytest.raises(RepositoryHttpFilesError):
         RepositoryHttpFiles(old, SOURCE, _parent=parent, guard=lambda: None)
-    with pytest.raises(RepositoryFilesError):
-        RepositoryFiles(materials(), SOURCE, _parent=parent, guard=lambda: None)
     assert not list(parent.iterdir())
 
 

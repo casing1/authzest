@@ -22,11 +22,6 @@ from authzest.runner.repository_http_verification import (
     validate_repository_http_phase_candidate,
     validate_repository_http_verification_plan,
 )
-from authzest.runner.repository_verification import (
-    RepositoryPhaseCandidate,
-    RepositoryVerificationPlan,
-    validate_repository_verification_plan,
-)
 from helpers.repository_http_verification_data import (
     AFTER,
     POLICY,
@@ -235,22 +230,6 @@ def test_rehashing_supplied_plan_cannot_change_current_correspondence(field):
     with pytest.raises(ContractError):
         validate_repository_http_verification_plan(
             RepositoryHttpVerificationPlan(canonical(data)), request, response, cases
-        )
-
-
-def test_new_plan_and_phase_candidate_cannot_be_adopted_as_old_test_interface_types():
-    plan, request, response, cases = args = plan_inputs()
-    with pytest.raises(ContractError):
-        validate_repository_verification_plan(plan, request, response, cases)
-    with pytest.raises(ContractError):
-        validate_repository_http_verification_plan(
-            RepositoryVerificationPlan(plan.payload_json), request, response, cases
-        )
-    frame = phase_frame(plan, "before")
-    candidate = decode_repository_http_phase_candidate(canonical(frame), *args, phase="before")
-    with pytest.raises(ContractError):
-        validate_repository_http_phase_candidate(
-            RepositoryPhaseCandidate(candidate.payload_json), *args, phase="before"
         )
 
 
