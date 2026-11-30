@@ -16,6 +16,8 @@ from dataclasses import dataclass
 from hashlib import sha256
 from pathlib import Path
 
+from authzest._file_identity import file_identity
+
 MAX_SOURCE_BYTES = 16_384
 MAX_POLICY_BYTES = 8192
 MAX_TOTAL_BYTES = 65_536
@@ -93,20 +95,6 @@ def _relative(value: str, suffixes: set[str]) -> str:
     return value
 
 
-def _identity(info: os.stat_result) -> tuple:
-    return (
-        info.st_dev,
-        info.st_ino,
-        info.st_mode,
-        info.st_uid,
-        info.st_gid,
-        info.st_nlink,
-        info.st_size,
-        info.st_mtime_ns,
-        info.st_ctime_ns,
-    )
-
-
 def _read(fd: int, limit: int) -> bytes:
     raw = bytearray()
     while len(raw) <= limit:
@@ -150,7 +138,7 @@ def capture_repository(
                 info = os.fstat(fd)
                 if not stat.S_ISDIR(info.st_mode):
                     _fail("repository-input-directory-required")
-                observed = _identity(info)[:5]
+                observed = file_identity(info)[:5]
                 directories.append((parent, name, fd, observed))
                 return fd
 
@@ -181,20 +169,22 @@ def capture_repository(
                 if total > MAX_TOTAL_BYTES:
                     _fail("repository-input-size-limit")
                 captured.append(CapturedFile(path, text, sha256(raw).hexdigest()))
-                opened.append((parent, parts[-1], fd, _identity(info), raw, limit))
+                opened.append((parent, parts[-1], fd, file_identity(info), raw, limit))
             for parent, name, fd, observed, raw, limit in opened:
                 if (
-                    _identity(os.fstat(fd)) != observed
-                    or _identity(os.stat(name, dir_fd=parent, follow_symlinks=False)) != observed
+                    file_identity(os.fstat(fd)) != observed
+                    or file_identity(os.stat(name, dir_fd=parent, follow_symlinks=False))
+                    != observed
                     or _read(fd, limit) != raw
-                    or _identity(os.fstat(fd)) != observed
-                    or _identity(os.stat(name, dir_fd=parent, follow_symlinks=False)) != observed
+                    or file_identity(os.fstat(fd)) != observed
+                    or file_identity(os.stat(name, dir_fd=parent, follow_symlinks=False))
+                    != observed
                 ):
                     _fail("repository-input-changed")
             for parent, name, fd, observed in directories:
                 if (
-                    _identity(os.fstat(fd))[:5] != observed
-                    or _identity(os.stat(name, dir_fd=parent, follow_symlinks=False))[:5]
+                    file_identity(os.fstat(fd))[:5] != observed
+                    or file_identity(os.stat(name, dir_fd=parent, follow_symlinks=False))[:5]
                     != observed
                 ):
                     _fail("repository-input-changed")

@@ -35,6 +35,7 @@ from authzest.codex.generated_repair_transport import (
     build_generated_repair_transport_request,
     validate_generated_repair_transport_result,
 )
+from authzest.runner._confirmation import read_choice
 from authzest.runner.codex_owner_review import _failure_snapshot
 
 
@@ -140,19 +141,7 @@ async def run_codex_generated_repair(
     """Make at most one adapter call after exact current sharing confirmation."""
     preview = build_generated_repair_sharing_preview(model, timeout_seconds=timeout_seconds)
     emit(json.dumps(preview, ensure_ascii=True, indent=2, allow_nan=False))
-    try:
-        answer = read(
-            f"Type 'share {preview['sharing_id']}' to confirm; Enter declines, 'cancel' cancels: "
-        )
-    except (EOFError, KeyboardInterrupt):
-        answer = "cancel"
-    choice = (
-        "approve"
-        if answer == f"share {preview['sharing_id']}"
-        else "cancel"
-        if answer == "cancel"
-        else "decline"
-    )
+    choice = read_choice(read, f"share {preview['sharing_id']}")
     result: dict[str, Any] = {
         "kind": "codex-generated-repair-workflow",
         "status": "not-shared",

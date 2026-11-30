@@ -10,11 +10,11 @@ from __future__ import annotations
 from hashlib import sha256
 from typing import Any
 
+from authzest._text_diff import file_diff
 from authzest.codex.contracts import identity
 from authzest.result_viewer import (
     _bad,
     _bool,
-    _diff,
     _explanation,
     _hash,
     _integer,
@@ -128,7 +128,7 @@ def _proposal(data: dict, source: dict | None) -> tuple[dict | None, dict | None
                 "path": path,
                 "before_sha256": source["source"]["sha256"],
                 "after_sha256": after_sha,
-                "diff": _diff(source["source"]["text"], after, path),
+                "diff": file_diff(source["source"]["text"], after, path),
             }
         )
     return (

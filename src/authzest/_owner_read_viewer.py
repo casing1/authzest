@@ -9,12 +9,12 @@ from __future__ import annotations
 
 from hashlib import sha256
 
+from authzest._text_diff import file_diff
 from authzest.codex.contracts import canonical
 from authzest.owner_read_demo.checks import compare_owner_read_observations, owner_read_controls
 from authzest.result_viewer import (
     _bad,
     _bool,
-    _diff,
     _explanation,
     _failure,
     _hash,
@@ -110,11 +110,11 @@ def _proposal(data, source):
                 "diff": _text(change.get("diff"), limit=65_536, nullable=False),
             }
         )
-    if normalized[1]["diff"] != _diff("", test, _TEST_PATH, new=True):
+    if normalized[1]["diff"] != file_diff("", test, _TEST_PATH, new=True):
         _bad()
     if source is not None:
         before = source["source"]
-        if before["sha256"] != normalized[0]["before_sha256"] or normalized[0]["diff"] != _diff(
+        if before["sha256"] != normalized[0]["before_sha256"] or normalized[0]["diff"] != file_diff(
             before["text"], after, _SOURCE_PATH
         ):
             _bad()

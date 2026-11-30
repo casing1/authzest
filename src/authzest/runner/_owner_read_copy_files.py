@@ -10,8 +10,9 @@ from collections.abc import Callable
 from contextlib import ExitStack
 from pathlib import Path
 
+from authzest._file_identity import file_identity
 from authzest.codex.owner_read_suggestion import BASELINE_SHA256, _validate_rule, _validate_test
-from authzest.runner._owner_policy_file_workspace import _identity, _root_identity, supported
+from authzest.runner._owner_policy_file_workspace import _root_identity, supported
 
 FILES = ("availability.py", "test_owner_archived_read.py", "proposed-availability.txt")
 _TEMP_PARENT = Path("/tmp")
@@ -32,7 +33,7 @@ def _verify_file(root: int, name: str, data: bytes, created: tuple[int, ...]) ->
             or info.st_uid != os.geteuid()
             or info.st_nlink != 1
             or info.st_size != len(data)
-            or _identity(info) != created
+            or file_identity(info) != created
         ):
             raise ValueError("File identity changed")
         observed = bytearray()
@@ -43,8 +44,8 @@ def _verify_file(root: int, name: str, data: bytes, created: tuple[int, ...]) ->
             observed.extend(chunk)
         if (
             observed != data
-            or _identity(os.fstat(fd)) != created
-            or _identity(os.stat(name, dir_fd=root, follow_symlinks=False)) != created
+            or file_identity(os.fstat(fd)) != created
+            or file_identity(os.stat(name, dir_fd=root, follow_symlinks=False)) != created
         ):
             raise ValueError("File changed during verification")
     finally:
@@ -58,7 +59,7 @@ def _verify_directory(root: int, path: Path, expected: tuple[int, ...]) -> None:
         or stat.S_IMODE(opened.st_mode) != 0o700
         or opened.st_uid != os.geteuid()
         or _root_identity(opened) != expected
-        or _identity(os.stat(path, follow_symlinks=False)) != _identity(opened)
+        or file_identity(os.stat(path, follow_symlinks=False)) != file_identity(opened)
     ):
         raise ValueError("Directory identity changed")
 
@@ -148,13 +149,13 @@ def stage_private_copy(
                             raise OSError("Incomplete write")
                         view = view[written:]
                     os.fsync(fd)
-                    created[name] = _identity(os.fstat(fd))
+                    created[name] = file_identity(os.fstat(fd))
                 finally:
                     os.close(fd)
             result["stage"] = "verify-copy"
             os.fsync(root)
             # Only these three entries are expected; reject an extra without enumerating the rest.
-            initial = _identity(os.fstat(root))
+            initial = file_identity(os.fstat(root))
             names = set()
             with os.scandir(root) as entries:
                 for entry in entries:
@@ -166,10 +167,13 @@ def stage_private_copy(
             for name, data in zip(FILES, contents, strict=True):
                 _verify_file(root, name, data, created[name])
             for name in FILES:
-                if _identity(os.stat(name, dir_fd=root, follow_symlinks=False)) != created[name]:
+                if (
+                    file_identity(os.stat(name, dir_fd=root, follow_symlinks=False))
+                    != created[name]
+                ):
                     raise ValueError("File changed during final verification")
             _verify_directory(root, path, directory_id)
-            if _identity(os.fstat(root)) != initial:
+            if file_identity(os.fstat(root)) != initial:
                 raise ValueError("Directory changed during verification")
             result["stage"] = "close-descriptors"
     except (OSError, ValueError, KeyboardInterrupt, SystemExit) as exc:

@@ -14,6 +14,7 @@ from contextlib import ExitStack
 from hashlib import sha256
 from pathlib import Path
 
+from authzest._file_identity import file_identity
 from authzest.analyzer import repository_input as _input
 from authzest.analyzer.repository_input import CapturedFile, RepositoryInput, RepositoryInputError
 
@@ -93,10 +94,10 @@ class RepositoryOrigin:
     def _check_directories(self) -> None:
         for parent, name, fd, observed in self._directories:
             if (
-                _input._identity(os.fstat(fd))[:5] != observed
-                or _input._identity(os.stat(name, dir_fd=parent, follow_symlinks=False))[:5]
+                file_identity(os.fstat(fd))[:5] != observed
+                or file_identity(os.stat(name, dir_fd=parent, follow_symlinks=False))[:5]
                 != observed
-                or _input._identity(os.fstat(fd))[:5] != observed
+                or file_identity(os.fstat(fd))[:5] != observed
             ):
                 _fail("changed")
 
@@ -124,12 +125,12 @@ class RepositoryOrigin:
             self._check_directories()
             for parent, name, fd, observed, raw, limit in self._files:
                 if (
-                    _input._identity(os.fstat(fd)) != observed
-                    or _input._identity(os.stat(name, dir_fd=parent, follow_symlinks=False))
+                    file_identity(os.fstat(fd)) != observed
+                    or file_identity(os.stat(name, dir_fd=parent, follow_symlinks=False))
                     != observed
                     or _input._read(fd, limit) != raw
-                    or _input._identity(os.fstat(fd)) != observed
-                    or _input._identity(os.stat(name, dir_fd=parent, follow_symlinks=False))
+                    or file_identity(os.fstat(fd)) != observed
+                    or file_identity(os.stat(name, dir_fd=parent, follow_symlinks=False))
                     != observed
                 ):
                     _fail("changed")
@@ -178,7 +179,7 @@ def capture_repository_origin(
             info = os.fstat(fd)
             if not stat.S_ISDIR(info.st_mode):
                 _fail("directory-required")
-            directories.append((parent, name, fd, _input._identity(info)[:5]))
+            directories.append((parent, name, fd, file_identity(info)[:5]))
             return fd
 
         root_fd = directory(root.anchor)
@@ -208,7 +209,7 @@ def capture_repository_origin(
             if total > _input.MAX_TOTAL_BYTES:
                 _fail("size-limit")
             captured.append(CapturedFile(path, text, sha256(raw).hexdigest()))
-            opened.append((parent, parts[-1], fd, _input._identity(info), raw, limit))
+            opened.append((parent, parts[-1], fd, file_identity(info), raw, limit))
         result = RepositoryOrigin(
             RepositoryInput(root, source, policy, contexts, tuple(captured)),
             directories,

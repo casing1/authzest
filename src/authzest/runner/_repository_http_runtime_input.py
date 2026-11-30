@@ -14,6 +14,7 @@ import threading
 from hashlib import sha256
 from pathlib import Path
 
+from authzest._file_identity import file_identity
 from authzest.codex.contracts import ContractError
 from authzest.runner._repository_http_runtime_profile import (
     MAX_PROFILE_BYTES,
@@ -46,20 +47,6 @@ def _supported():
     )
 
 
-def _identity(info):
-    return (
-        info.st_dev,
-        info.st_ino,
-        info.st_mode,
-        info.st_uid,
-        info.st_gid,
-        info.st_nlink,
-        info.st_size,
-        info.st_mtime_ns,
-        info.st_ctime_ns,
-    )
-
-
 def _directory(info):
     if (
         not stat.S_ISDIR(info.st_mode)
@@ -68,7 +55,7 @@ def _directory(info):
         and not info.st_mode & stat.S_ISVTX
     ):
         _fail("http-runtime-profile-parent-unavailable")
-    return _identity(info)[:5]
+    return file_identity(info)[:5]
 
 
 def _file(info):
@@ -80,7 +67,7 @@ def _file(info):
         or not 0 < info.st_size <= MAX_PROFILE_BYTES
     ):
         _fail("http-runtime-profile-private-file-required")
-    return _identity(info)
+    return file_identity(info)
 
 
 def _path(path):

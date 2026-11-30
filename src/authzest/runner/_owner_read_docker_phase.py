@@ -20,6 +20,8 @@ import tempfile
 from pathlib import Path
 from time import monotonic
 
+from authzest._file_identity import file_identity
+from authzest._json_object import unique_keys
 from authzest.codex.contracts import canonical, decode
 from authzest.codex.owner_read_suggestion import _validate_rule, _validate_test
 from authzest.runner._generated_repair_process import ProcessError, ProcessPool
@@ -50,20 +52,6 @@ def _check(condition, reason):
 
 def _sha(data):
     return hashlib.sha256(data).hexdigest()
-
-
-def _file_identity(info):
-    return (
-        info.st_dev,
-        info.st_ino,
-        info.st_mode,
-        info.st_uid,
-        info.st_gid,
-        info.st_nlink,
-        info.st_size,
-        info.st_mtime_ns,
-        info.st_ctime_ns,
-    )
 
 
 def _guard(call):
@@ -129,14 +117,14 @@ class _InputStage:
                         pending = pending[count:]
                     os.fchmod(fd, 0o444)
                     os.fsync(fd)
-                    self._files[name] = (capture[key], _file_identity(os.fstat(fd)))
+                    self._files[name] = (capture[key], file_identity(os.fstat(fd)))
                 finally:
                     os.close(fd)
             self._stage = "sync-directory"
             directory = os.open(self.path, os.O_RDONLY | os.O_NOFOLLOW | os.O_DIRECTORY)
             try:
                 os.fsync(directory)
-                self._root = _file_identity(os.fstat(directory))
+                self._root = file_identity(os.fstat(directory))
             finally:
                 os.close(directory)
             self._stage = "verify-inputs"
@@ -154,12 +142,12 @@ class _InputStage:
             stat.S_ISDIR(info.st_mode)
             and stat.S_IMODE(info.st_mode) == 0o700
             and info.st_uid == os.geteuid()
-            and _file_identity(info) == self._root,
+            and file_identity(info) == self._root,
             "input-directory-changed",
         )
         directory = os.open(self.path, os.O_RDONLY | os.O_NOFOLLOW | os.O_DIRECTORY)
         try:
-            _check(_file_identity(os.fstat(directory)) == self._root, "input-directory-changed")
+            _check(file_identity(os.fstat(directory)) == self._root, "input-directory-changed")
             with os.scandir(directory) as entries:
                 names = set()
                 for item in entries:
@@ -175,7 +163,7 @@ class _InputStage:
                         and stat.S_IMODE(current.st_mode) == 0o444
                         and current.st_uid == os.geteuid()
                         and current.st_nlink == 1
-                        and _file_identity(current) == identity,
+                        and file_identity(current) == identity,
                         "input-file-changed",
                     )
                     observed = bytearray()
@@ -186,14 +174,14 @@ class _InputStage:
                         observed.extend(part)
                     _check(
                         observed == data
-                        and _file_identity(os.fstat(fd)) == identity
-                        and _file_identity(os.stat(name, dir_fd=directory, follow_symlinks=False))
+                        and file_identity(os.fstat(fd)) == identity
+                        and file_identity(os.stat(name, dir_fd=directory, follow_symlinks=False))
                         == identity,
                         "input-file-changed",
                     )
                 finally:
                     os.close(fd)
-            _check(_file_identity(os.fstat(directory)) == self._root, "input-directory-changed")
+            _check(file_identity(os.fstat(directory)) == self._root, "input-directory-changed")
         finally:
             os.close(directory)
 
@@ -677,13 +665,7 @@ def _command_evidence(value):
     }
 
 
-def _pairs(items):
-    result = {}
-    for name, value in items:
-        if name in result:
-            raise ValueError("duplicate-inspect-key")
-        result[name] = value
-    return result
+_pairs = unique_keys(lambda: ValueError("duplicate-inspect-key"))
 
 
 def _invalid_constant(_):

@@ -16,12 +16,12 @@ from dataclasses import dataclass
 from hashlib import sha256
 from pathlib import Path
 
+from authzest._file_identity import file_identity
 from authzest.codex.contracts import canonical, decode, identity
 from authzest.codex.repository_http_proposal import (
     validate_repository_http_request,
     validate_repository_http_response,
 )
-from authzest.runner._repository_http_files import _identity
 from authzest.runner._repository_http_files import supported as files_supported
 from authzest.runner._repository_http_manifest import build_guest_manifest, validate_guest_manifest
 from authzest.runner._repository_http_runtime_profile import build_container_create_plan
@@ -343,7 +343,7 @@ class RepositoryHttpInputStage:
             info = os.fstat(fd)
             if not stat.S_ISDIR(info.st_mode):
                 raise RepositoryHttpStageError("Stage parent must contain real directories")
-            self._parents.append((parent, name, fd, _identity(info)[:5]))
+            self._parents.append((parent, name, fd, file_identity(info)[:5]))
             parent = fd
         info = os.fstat(parent)
         if not (
@@ -359,8 +359,9 @@ class RepositoryHttpInputStage:
     def _check_parents(self):
         for parent, name, fd, expected in self._parents:
             if (
-                _identity(os.fstat(fd))[:5] != expected
-                or _identity(os.stat(name, dir_fd=parent, follow_symlinks=False))[:5] != expected
+                file_identity(os.fstat(fd))[:5] != expected
+                or file_identity(os.stat(name, dir_fd=parent, follow_symlinks=False))[:5]
+                != expected
             ):
                 raise RepositoryHttpStageError("Stage parent identity changed")
 
@@ -377,7 +378,7 @@ class RepositoryHttpInputStage:
         if (
             not stat.S_ISDIR(opened.st_mode)
             or opened.st_uid != os.geteuid()
-            or _identity(opened) != _identity(named)
+            or file_identity(opened) != file_identity(named)
             or stat.S_IMODE(opened.st_mode) & ~0o700
         ):
             raise RepositoryHttpStageError("Created stage directory is unconfirmed")
@@ -399,13 +400,13 @@ class RepositoryHttpInputStage:
             not stat.S_ISDIR(opened.st_mode)
             or opened.st_uid != os.geteuid()
             or stat.S_IMODE(opened.st_mode) != self._modes[name]
-            or _identity(opened) != _identity(named)
+            or file_identity(opened) != file_identity(named)
         ):
             raise RepositoryHttpStageError("Stage directory identity or permissions changed")
         return opened
 
     def _refresh(self, name, *, changing=False, mode_changed=False):
-        current = _identity(self._directory(name))
+        current = file_identity(self._directory(name))
         previous = self._directories.get(name)
         stable = (0, 1, 3, 4) if mode_changed else (0, 1, 2, 3, 4)
         if previous is not None and (
@@ -416,7 +417,7 @@ class RepositoryHttpInputStage:
 
     def _membership(self, name):
         expected, seen = self._members[name], set()
-        pin = _identity(self._directory(name))
+        pin = file_identity(self._directory(name))
         try:
             iterator = os.scandir(self._fds[name])
             if inspect.iscoroutine(iterator):
@@ -445,7 +446,7 @@ class RepositoryHttpInputStage:
             raise
         finally:
             self._close_resource(closer, primary)
-        if seen != expected or _identity(self._directory(name)) != pin:
+        if seen != expected or file_identity(self._directory(name)) != pin:
             raise RepositoryHttpStageError("Stage directory changed during enumeration")
 
     def _read(self, name):
@@ -477,12 +478,13 @@ class RepositoryHttpInputStage:
                     break
                 chunks.append(chunk)
                 remaining -= len(chunk)
-            content, pin = b"".join(chunks), _identity(before)
+            content, pin = b"".join(chunks), file_identity(before)
             if (
                 len(content) != before.st_size
                 or len(content) > limit
-                or _identity(os.fstat(fd)) != pin
-                or _identity(os.stat(leaf, dir_fd=self._fds[parent], follow_symlinks=False)) != pin
+                or file_identity(os.fstat(fd)) != pin
+                or file_identity(os.stat(leaf, dir_fd=self._fds[parent], follow_symlinks=False))
+                != pin
             ):
                 raise RepositoryHttpStageError("Stage file changed during readback")
             content.decode("utf-8", errors="strict")
@@ -492,20 +494,20 @@ class RepositoryHttpInputStage:
             raise
         finally:
             self._close_resource(lambda: os.close(fd), primary)
-        if _identity(os.stat(leaf, dir_fd=self._fds[parent], follow_symlinks=False)) != pin:
+        if file_identity(os.stat(leaf, dir_fd=self._fds[parent], follow_symlinks=False)) != pin:
             raise RepositoryHttpStageError("Stage file changed after descriptor closure")
         return result
 
     def _assert_stage(self):
         for name, pin in self._directories.items():
-            if _identity(self._directory(name)) != pin:
+            if file_identity(self._directory(name)) != pin:
                 raise RepositoryHttpStageError("Stage directory checkpoint changed")
             self._membership(name)
         for name, pin in self._tracked.items():
             if self._read(name) != pin:
                 raise RepositoryHttpStageError("Stage file checkpoint changed")
         for name, pin in self._directories.items():
-            if _identity(self._directory(name)) != pin:
+            if file_identity(self._directory(name)) != pin:
                 raise RepositoryHttpStageError("Stage changed during verification")
             self._membership(name)
 
@@ -567,8 +569,8 @@ class RepositoryHttpInputStage:
                 pending = pending[written:]
             os.fchmod(fd, 0o600 if name == "record.json" else 0o444)
             os.fsync(fd)
-            pin = _identity(os.fstat(fd))
-            if _identity(os.stat(leaf, dir_fd=self._fds[parent], follow_symlinks=False)) != pin:
+            pin = file_identity(os.fstat(fd))
+            if file_identity(os.stat(leaf, dir_fd=self._fds[parent], follow_symlinks=False)) != pin:
                 raise RepositoryHttpStageError("Created stage file name changed")
         except BaseException as exc:
             primary = exc

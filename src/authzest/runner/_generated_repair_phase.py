@@ -22,6 +22,8 @@ from hashlib import sha256
 from pathlib import Path
 from time import monotonic
 
+from authzest._file_identity import file_identity
+from authzest._json_object import unique_keys
 from authzest.codex.contracts import canonical
 from authzest.runner._generated_repair_container_inspect import validate_stopped_container
 from authzest.runner._generated_repair_engine_http import _endpoint_identity
@@ -94,19 +96,10 @@ class SessionEvidenceBudget:
 def _json(raw: bytes):
     if type(raw) is not bytes or len(raw) > MAX_OUTPUT_BYTES:
         raise PhaseError("invalid-command-json")
-
-    def pairs(items):
-        value = {}
-        for key, child in items:
-            if key in value:
-                raise PhaseError("duplicate-command-json-field")
-            value[key] = child
-        return value
-
     try:
         return json.loads(
             raw.decode("utf-8"),
-            object_pairs_hook=pairs,
+            object_pairs_hook=unique_keys(lambda: PhaseError("duplicate-command-json-field")),
             parse_constant=lambda _: (_ for _ in ()).throw(PhaseError("nonfinite-command-json")),
         )
     except (UnicodeError, ValueError, RecursionError) as exc:
@@ -140,20 +133,6 @@ def _owned(value, plan, container_id=None):
     return value["Id"]
 
 
-def _file_identity(value):
-    return (
-        value.st_dev,
-        value.st_ino,
-        value.st_mode,
-        value.st_uid,
-        value.st_gid,
-        value.st_nlink,
-        value.st_size,
-        value.st_mtime_ns,
-        value.st_ctime_ns,
-    )
-
-
 def _file_digest(path, *, maximum, tick, private=False):
     before = os.lstat(path)
     if (
@@ -169,7 +148,7 @@ def _file_digest(path, *, maximum, tick, private=False):
     fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
     try:
         opened = os.fstat(fd)
-        if _file_identity(before) != _file_identity(opened):
+        if file_identity(before) != file_identity(opened):
             raise PhaseError("client-or-config-identity-changed")
         digest, total = sha256(), 0
         while True:
@@ -182,12 +161,12 @@ def _file_digest(path, *, maximum, tick, private=False):
             if not chunk:
                 break
         if (
-            _file_identity(os.fstat(fd)) != _file_identity(opened)
-            or _file_identity(os.lstat(path)) != _file_identity(opened)
+            file_identity(os.fstat(fd)) != file_identity(opened)
+            or file_identity(os.lstat(path)) != file_identity(opened)
             or total != opened.st_size
         ):
             raise PhaseError("client-or-config-identity-changed")
-        return digest.hexdigest(), _file_identity(opened)
+        return digest.hexdigest(), file_identity(opened)
     finally:
         os.close(fd)
 
@@ -239,7 +218,7 @@ class _ClientPin:
         value = {
             "client": client_identity,
             "config": config_identity,
-            "directory": _file_identity(folder),
+            "directory": file_identity(folder),
             "endpoint": _endpoint_identity(engine["endpoint"][7:]),
         }
         if not initial and value != self.identity:

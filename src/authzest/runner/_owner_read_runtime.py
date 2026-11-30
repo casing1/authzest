@@ -15,6 +15,7 @@ import stat
 import sys
 from pathlib import Path
 
+from authzest._file_identity import file_identity
 from authzest.codex.contracts import ContractError, canonical, decode, identity
 from authzest.runner._generated_repair_container_inspect import _host, _network, _state
 
@@ -47,20 +48,6 @@ def _fail(reason):
     raise OwnerReadRuntimeError(reason)
 
 
-def _identity(info):
-    return (
-        info.st_dev,
-        info.st_ino,
-        info.st_mode,
-        info.st_uid,
-        info.st_gid,
-        info.st_nlink,
-        info.st_size,
-        info.st_mtime_ns,
-        info.st_ctime_ns,
-    )
-
-
 def _path(value):
     if isinstance(value, Path):
         value = str(value)
@@ -84,7 +71,7 @@ def _directory(info):
         and not info.st_mode & stat.S_ISVTX
     ):
         _fail("runtime-parent-unavailable")
-    return _identity(info)[:5]
+    return file_identity(info)[:5]
 
 
 class _PinnedPath:
@@ -110,7 +97,7 @@ class _PinnedPath:
                     os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK,
                     dir_fd=self.parents[-1][1],
                 )
-                if _identity(os.fstat(self.fd)) != _identity(info):
+                if file_identity(os.fstat(self.fd)) != file_identity(info):
                     _fail("runtime-file-changed")
             self.identity = self._validate(info)
             self.raw = self._read() if kind == "config" else None
@@ -142,7 +129,7 @@ class _PinnedPath:
             _fail("runtime-private-config-required")
         elif self.kind == "client" and not info.st_mode & 0o111:
             _fail("runtime-client-not-executable")
-        return _identity(info)
+        return file_identity(info)
 
     def _read(self):
         data = bytearray()

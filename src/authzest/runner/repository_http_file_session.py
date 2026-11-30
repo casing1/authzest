@@ -206,6 +206,7 @@ class RepositoryHttpFileSession:
         self._revision = 0
         self._last_clock = None
         self._runtime_checkpoint = None
+        self._contracts_checked: tuple | None = None
         self._history: list[dict] = []
         selection = checked.to_dict()["selection"]
         proposal = response["proposal"]
@@ -263,8 +264,38 @@ class RepositoryHttpFileSession:
         self._last_clock = value
         return value
 
+    def _contracts_key(self) -> tuple | None:
+        """Return the exact inputs of ``_contracts``, or ``None`` to force a rebuild."""
+        try:
+            return (
+                *(
+                    (type(value), value.payload_json)
+                    for value in (
+                        self._request,
+                        self._cases,
+                        self._verification_plan,
+                        self._copy_plan,
+                    )
+                ),
+                canonical(self._response),
+                self._source_path,
+                self._before,
+                self._after,
+            )
+        except Exception:
+            return None
+
     def _contracts(self) -> None:
-        """Rebuild complete current HTTP data, without importing or reading an app."""
+        """Rebuild complete current HTTP data, without importing or reading an app.
+
+        The rebuild is a pure function of the in-memory inputs, so it is skipped
+        while every input is byte-identical to the last successful rebuild. Any
+        change, including an in-process mutation, runs the full rebuild again.
+        """
+        key = self._contracts_key()
+        if key is not None and key == self._contracts_checked:
+            return
+        self._contracts_checked = None
         checked = validate_repository_http_request(self._request)
         response = validate_repository_http_response(canonical(self._response), checked)
         cases = validate_repository_http_cases(self._cases)
@@ -279,6 +310,7 @@ class RepositoryHttpFileSession:
             or self._after != response["proposal"]["after_text"].encode("utf-8")
         ):
             raise RepositoryHttpSessionError("HTTP source transition binding differs")
+        self._contracts_checked = key
 
     def _check(self, step: str) -> None:
         if type(step) is not str or step not in _STATES or self._state != _STATES[step]:

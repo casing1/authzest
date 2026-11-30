@@ -17,6 +17,7 @@ from collections.abc import Callable
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse, Response
 
+from authzest._json_object import unique_keys
 from authzest.api._owner_read_controller import UIWorkflowError
 
 _MAX_BODY = 4096
@@ -24,13 +25,7 @@ _MODEL = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}\Z")
 _RUN_ID = re.compile(r"[0-9a-f]{32}\Z")
 
 
-def _unique(pairs):
-    result = {}
-    for key, value in pairs:
-        if key in result:
-            raise ValueError("duplicate JSON key")
-        result[key] = value
-    return result
+_unique = unique_keys(lambda: ValueError("duplicate JSON key"))
 
 
 def _constant(_):

@@ -9,22 +9,13 @@ from dataclasses import asdict
 from pathlib import Path
 
 from authzest.codex.fixture_demo import build_demo_proposal
+from authzest.runner._confirmation import read_choice
 from authzest.runner._fixture_workspace import WorkspaceInitializationError, supported
 from authzest.runner.fixture_apply import FixtureApplySession
 
 
 def _emit(emit: Callable[[str], None], value: dict) -> None:
     emit(json.dumps(value, ensure_ascii=True, indent=2, allow_nan=False))
-
-
-def _choice(read: Callable[[str], str], action: str, identity: str) -> str:
-    try:
-        answer = read(f"Type '{action} {identity}' to confirm; Enter declines, 'cancel' cancels: ")
-    except (EOFError, KeyboardInterrupt):
-        return "cancel"
-    if answer == f"{action} {identity}":
-        return "approve"
-    return "cancel" if answer == "cancel" else "decline"
 
 
 async def run_fixture_demo(*, read=input, emit=print, parent: Path | None = None) -> dict:
@@ -92,7 +83,7 @@ async def run_fixture_demo(*, read=input, emit=print, parent: Path | None = None
                 "draft_provenance": "caller-authored-mock",
             },
         )
-        session.decide(_choice(read, "apply", proposal.proposal_id))
+        session.decide(read_choice(read, f"apply {proposal.proposal_id}"))
         application = session.apply()
         result["application"] = asdict(application)
         _emit(emit, result["application"])
@@ -101,7 +92,7 @@ async def run_fixture_demo(*, read=input, emit=print, parent: Path | None = None
                 preview = session.verification_preview()
                 _emit(emit, preview)
                 plan_id = preview["plan_id"]
-                session.decide_verification(_choice(read, "verify", plan_id), plan_id)
+                session.decide_verification(read_choice(read, f"verify {plan_id}"), plan_id)
             except Exception:
                 verification = session.fail_verification_setup()
             else:
@@ -112,7 +103,7 @@ async def run_fixture_demo(*, read=input, emit=print, parent: Path | None = None
             _emit(emit, verification)
             _emit(emit, session.restoration_preview())
             result["restoration"] = asdict(
-                session.restore(_choice(read, "restore", proposal.proposal_id))
+                session.restore(read_choice(read, f"restore {proposal.proposal_id}"))
             )
             _emit(emit, result["restoration"])
         application_ok = application.status in ("applied", "declined", "cancelled")

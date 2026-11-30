@@ -17,6 +17,7 @@ from tests.helpers.repository_http_verification_data import AFTER, POLICY, SOURC
 
 from authzest.analyzer.repository_origin import RepositoryOriginError, capture_repository_origin
 from authzest.codex.contracts import canonical
+from authzest.runner import repository_http_file_session as session_module
 from authzest.runner.repository_http_file_session import (
     RepositoryHttpFileSession,
     RepositoryHttpSessionError,
@@ -352,17 +353,27 @@ def test_origin_ownership_cannot_be_claimed_again(setup):
     perform(session, "copy")
 
 
-@pytest.mark.parametrize("field", ["rationale", "cases", "verification-plan"])
+@pytest.mark.parametrize(
+    "field", ["rationale", "request", "cases", "verification-plan", "copy-plan"]
+)
 def test_full_contract_change_is_detected_even_when_repair_bytes_are_unchanged(setup, field):
     session, *_ = setup()
     perform(session, "copy")
     checkpoint = session._capture_runtime_checkpoint("before")
     if field == "rationale":
         session._response["rationale"] = "A different full response with identical source."
+    elif field == "request":
+        data = session._request.to_dict()
+        data["request_id"] = "changed"
+        session._request = replace(session._request, payload_json=canonical(data))
     elif field == "cases":
         data = session._cases.to_dict()
         data["authorship"] = "Changed declarations."
         session._cases = replace(session._cases, payload_json=canonical(data))
+    elif field == "copy-plan":
+        data = session._copy_plan.to_dict()
+        data["plan_id"] = "changed"
+        session._copy_plan = replace(session._copy_plan, payload_json=canonical(data))
     else:
         data = session._verification_plan.to_dict()
         data["requirements"]["case_review"] = "changed"
@@ -371,6 +382,28 @@ def test_full_contract_change_is_detected_even_when_repair_bytes_are_unchanged(s
         )
     with pytest.raises(RepositoryHttpSessionError):
         session._recheck_runtime_checkpoint(checkpoint)
+    assert session.state == "recovery-required"
+
+
+def test_unchanged_contracts_are_rebuilt_once_and_any_change_rebuilds(setup, monkeypatch):
+    session, *_ = setup()
+    perform(session, "copy")
+    checkpoint = session._capture_runtime_checkpoint("before")
+    calls = []
+    original = session_module.validate_repository_http_request
+
+    def counted(request):
+        calls.append(request)
+        return original(request)
+
+    monkeypatch.setattr(session_module, "validate_repository_http_request", counted)
+    session._recheck_runtime_checkpoint(checkpoint)
+    session._recheck_runtime_checkpoint(checkpoint)
+    assert calls == []
+    session._response["rationale"] = "A different full response with identical source."
+    with pytest.raises(RepositoryHttpSessionError):
+        session._recheck_runtime_checkpoint(checkpoint)
+    assert len(calls) == 1
     assert session.state == "recovery-required"
 
 

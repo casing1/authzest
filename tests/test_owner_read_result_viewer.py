@@ -8,8 +8,9 @@ from hashlib import sha256
 import pytest
 
 from authzest._owner_read_viewer import preview_owner_read_result  # preloaded before effect guards
+from authzest._text_diff import file_diff
 from authzest.owner_read_demo.checks import compare_owner_read_observations, owner_read_controls
-from authzest.result_viewer import ResultViewError, _diff, preview_workflow_result
+from authzest.result_viewer import ResultViewError, preview_workflow_result
 
 SOURCE = "src/authzest/owner_read_demo/availability.py"
 TEST_PATH = "tests/test_owner_archived_read.py"
@@ -84,13 +85,13 @@ def record(*, source=True):
                 "path": SOURCE,
                 "before_sha256": digest(BEFORE),
                 "after_sha256": digest(AFTER),
-                "diff": _diff(BEFORE, AFTER, SOURCE),
+                "diff": file_diff(BEFORE, AFTER, SOURCE),
             },
             {
                 "path": TEST_PATH,
                 "before_sha256": None,
                 "after_sha256": digest(TEST),
-                "diff": _diff("", TEST, TEST_PATH, new=True),
+                "diff": file_diff("", TEST, TEST_PATH, new=True),
             },
         ],
         "file_workflow": {

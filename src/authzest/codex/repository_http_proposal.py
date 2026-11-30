@@ -13,6 +13,7 @@ import re
 from dataclasses import asdict, dataclass
 from typing import Any
 
+from authzest._text_diff import text_diff
 from authzest.analyzer.repository_input import RepositoryInput
 from authzest.codex import repository_proposal as proposal
 from authzest.codex.contracts import (
@@ -381,7 +382,7 @@ def prepare_repository_http_preview(response: dict, request: RepositoryHttpReque
                 "before_text": source["text"],
                 "after_text": change["after_text"],
                 "basis": "captured-source",
-                "diff": proposal._diff(
+                "diff": text_diff(
                     source["text"], change["after_text"], source["path"], source["path"]
                 ),
             }

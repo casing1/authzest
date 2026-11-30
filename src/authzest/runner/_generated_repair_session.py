@@ -145,6 +145,7 @@ class GeneratedRepairSession:
         self._history: list[dict] = []
         self._profile = None
         self._runtime_guard = None
+        self._context_checked: tuple | None = None
         self._phase_results = {"before": None, "after": None}
         self._evidence_budget = None
         self._baseline = False
@@ -240,20 +241,42 @@ class GeneratedRepairSession:
                 raise
             raise GeneratedRepairSessionError("Offline session clock failed") from exc
 
+    def _context_key(self) -> tuple | None:
+        """Return the exact inputs of the context rebuild, or ``None`` to force it."""
+        try:
+            return (
+                type(self._preview),
+                self._preview.payload_json,
+                self._preview_id,
+                None if self._profile is None else type(self._profile),
+                None if self._profile is None else self._profile.payload_json,
+                None if self._profile is None else self._profile_id,
+            )
+        except Exception:
+            return None
+
     def _check_context(self) -> None:
-        checked = _checked_preview(self._preview)
-        if (
-            checked.payload_json != self._preview.payload_json
-            or checked.verification_preview_id != self._preview_id
-        ):
-            raise GeneratedRepairSessionError("Current verification context changed")
-        if self._profile is not None:
-            checked_profile = validate_runtime_profile(self._profile.payload_json)
+        # The rebuild is a pure function of these exact bytes, so it is skipped
+        # while they match the last successful rebuild. The runtime guard is a
+        # caller hook and still runs on every check.
+        key = self._context_key()
+        if key is None or key != self._context_checked:
+            self._context_checked = None
+            checked = _checked_preview(self._preview)
             if (
-                checked_profile.payload_json != self._profile.payload_json
-                or checked_profile.profile_id != self._profile_id
+                checked.payload_json != self._preview.payload_json
+                or checked.verification_preview_id != self._preview_id
             ):
-                raise GeneratedRepairSessionError("Current runtime profile changed")
+                raise GeneratedRepairSessionError("Current verification context changed")
+            if self._profile is not None:
+                checked_profile = validate_runtime_profile(self._profile.payload_json)
+                if (
+                    checked_profile.payload_json != self._profile.payload_json
+                    or checked_profile.profile_id != self._profile_id
+                ):
+                    raise GeneratedRepairSessionError("Current runtime profile changed")
+            self._context_checked = key
+        if self._profile is not None:
             answer = self._runtime_guard()
             if inspect.iscoroutine(answer):
                 answer.close()

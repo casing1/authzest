@@ -15,10 +15,11 @@ import stat
 from collections.abc import Callable
 from pathlib import Path
 
+from authzest._file_identity import file_identity
 from authzest.codex.contracts import canonical, decode
 from authzest.codex.owner_read_suggestion import BASELINE_SHA256, _validate_rule, _validate_test
 from authzest.runner._generated_repair_workspace import FileState
-from authzest.runner._owner_policy_file_workspace import _identity, _root_identity
+from authzest.runner._owner_policy_file_workspace import _root_identity
 from authzest.runner._owner_read_copy_files import FILES, copy_supported
 
 _RECORD = "record.json"
@@ -169,10 +170,10 @@ class OwnerReadWorkspace:
             or stat.S_IMODE(info.st_mode) != 0o700
             or info.st_uid != os.geteuid()
             or _root_identity(info) != self._root
-            or _identity(named) != _identity(info)
+            or file_identity(named) != file_identity(info)
         ):
             raise ValueError("Owner-read directory changed")
-        return _identity(info)
+        return file_identity(info)
 
     def _read(self, name: str) -> FileState:
         limit = _MAX_RECORD if name == _RECORD or name.startswith(".record-") else _LIMIT
@@ -195,12 +196,12 @@ class OwnerReadWorkspace:
                 data.extend(part)
             if (
                 len(data) != initial.st_size
-                or _identity(os.fstat(fd)) != _identity(initial)
-                or _identity(os.stat(name, dir_fd=self._fd, follow_symlinks=False))
-                != _identity(initial)
+                or file_identity(os.fstat(fd)) != file_identity(initial)
+                or file_identity(os.stat(name, dir_fd=self._fd, follow_symlinks=False))
+                != file_identity(initial)
             ):
                 raise ValueError("Owner-read file changed during capture")
-            return FileState(bytes(data), _identity(initial))
+            return FileState(bytes(data), file_identity(initial))
         finally:
             os.close(fd)
 
@@ -234,7 +235,7 @@ class OwnerReadWorkspace:
                     raise OSError("Incomplete owner-read write")
                 remaining = remaining[written:]
             os.fsync(fd)
-            identity = _identity(os.fstat(fd))
+            identity = file_identity(os.fstat(fd))
         finally:
             os.close(fd)
         captured = self._read(name)

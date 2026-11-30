@@ -16,6 +16,7 @@ import threading
 from hashlib import sha256
 from pathlib import Path
 
+from authzest._file_identity import file_identity
 from authzest.codex.contracts import canonical, decode
 from authzest.runner._generated_repair_engine_http import _endpoint_identity
 from authzest.runner._repository_http_runtime_profile import (
@@ -41,20 +42,6 @@ def _redacted_failure(exc):
     raise error from exc
 
 
-def _identity(info):
-    return (
-        info.st_dev,
-        info.st_ino,
-        info.st_mode,
-        info.st_uid,
-        info.st_gid,
-        info.st_nlink,
-        info.st_size,
-        info.st_mtime_ns,
-        info.st_ctime_ns,
-    )
-
-
 def _directory(path, *, private=False):
     info = os.lstat(path)
     if (
@@ -66,7 +53,7 @@ def _directory(path, *, private=False):
         and (info.st_uid != os.geteuid() or stat.S_IMODE(info.st_mode) != 0o700)
     ):
         _fail("http-client-or-config-parent-unavailable")
-    return _identity(info) if private else _identity(info)[:5]
+    return file_identity(info) if private else file_identity(info)[:5]
 
 
 def _file(path, *, maximum, private):
@@ -81,7 +68,7 @@ def _file(path, *, maximum, private):
         and (info.st_uid != os.geteuid() or stat.S_IMODE(info.st_mode) != 0o600)
     ):
         _fail("http-client-or-config-file-unavailable")
-    return _identity(info)
+    return file_identity(info)
 
 
 def _digest(path, *, maximum, private, tick):
@@ -90,7 +77,7 @@ def _digest(path, *, maximum, private, tick):
     fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
     first, result, cleanup = None, None, True
     try:
-        if _identity(os.fstat(fd)) != observed:
+        if file_identity(os.fstat(fd)) != observed:
             _fail("http-client-or-config-file-changed")
         total, digest = 0, sha256()
         while True:
@@ -106,7 +93,7 @@ def _digest(path, *, maximum, private, tick):
                 break
         if (
             total != observed[6]
-            or _identity(os.fstat(fd)) != observed
+            or file_identity(os.fstat(fd)) != observed
             or _file(path, maximum=maximum, private=private) != observed
         ):
             _fail("http-client-or-config-file-changed")
