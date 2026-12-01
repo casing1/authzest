@@ -47,27 +47,23 @@ AuthZest는 격리된 컨테이너에서 버그가 실제로 있었는지, 수�
 
 <table>
   <tr>
-    <td width="50%" valign="top">
-      <h3>🧪 검토한 사례로 판정</h3>
-      수정 전에는 버그가 재현돼야 하고 수정 후에는 모든 사례가 기대 답과 일치해야 합니다. 판정은 직접
-      검토한 사례로만 하며 모델의 설명은 판정에 쓰지 않습니다.
+    <td width="50%" align="center" valign="top">
+      <strong>🧪 검토한 사례로 판정</strong><br>
+      수정 전에는 버그가 재현되고 수정 후에는 모든 사례가 일치해야 통과합니다. 모델의 설명은 판정에 쓰지 않습니다.
     </td>
-    <td width="50%" valign="top">
-      <h3>📦 격리 실행</h3>
-      수정 전·후 검사는 대상 앱을 고정 컨테이너에서 실행합니다. 네트워크는 끊고 파일은 읽기 전용으로
-      둡니다. 기대 답은 내 컴퓨터를 벗어나지 않습니다.
+    <td width="50%" align="center" valign="top">
+      <strong>📦 격리 실행</strong><br>
+      대상 앱은 네트워크가 끊기고 파일이 읽기 전용인 고정 컨테이너에서 실행됩니다. 기대 답은 내 컴퓨터를 벗어나지 않습니다.
     </td>
   </tr>
   <tr>
-    <td width="50%" valign="top">
-      <h3>✋ 단계마다 직접 승인</h3>
-      공유, 복사, 컨테이너 실행, 파일 쓰기 단계마다 일회용 코드를 입력해야 넘어갑니다. Enter를 누르면
-      거절되고 코드는 300초 뒤 만료됩니다.
+    <td width="50%" align="center" valign="top">
+      <strong>✋ 단계마다 직접 승인</strong><br>
+      공유, 복사, 실행, 쓰기 단계마다 일회용 코드를 입력해야 넘어갑니다. Enter는 거절이며 코드는 300초 뒤 만료됩니다.
     </td>
-    <td width="50%" valign="top">
-      <h3>↩️ 되돌리기 가능</h3>
-      다른 편집이 없었는지 확인한 뒤 원본을 원자적으로 교체하고 백업과 복구 기록을 남깁니다.
-      <code>authzest repo-restore</code> 명령 하나로 원래대로 돌립니다.
+    <td width="50%" align="center" valign="top">
+      <strong>↩️ 되돌리기 가능</strong><br>
+      다른 편집이 없었는지 확인한 뒤 원본을 원자적으로 교체하고 백업을 남깁니다. <code>authzest repo-restore</code>로 되돌립니다.
     </td>
   </tr>
 </table>
