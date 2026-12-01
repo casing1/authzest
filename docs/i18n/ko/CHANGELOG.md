@@ -27,6 +27,10 @@ AuthZest의 주요 변경사항을 기록합니다.
   터미널 발췌와 대시보드 화면을 넣었습니다. 수정 전 5/5, 수정 후 5/5였고 원본을 쓴 뒤 복구했습니다
   ([#232](https://github.com/casing1/authzest/issues/232)). 없어진 README 제목을 가리키던 안내 문서
   링크는 새 제목으로 고쳤습니다.
+- README에 지원 플랫폼 표를 넣었습니다([#234](https://github.com/casing1/authzest/issues/234)).
+  `repo-fix`는 Apple silicon macOS에서 확인했고 arm64 Linux에서는 확인하지 않았습니다. POSIX 호스트와
+  `linux/arm64` Docker 엔진이 필요해 0.1.0에서는 x86_64 호스트와 Windows에서 돌지 않습니다. 정적 검사는
+  어디서나 됩니다. 배지, 절 이동 링크, 핵심 기능 카드, 흐름도도 더했습니다.
 
 ### 제거
 

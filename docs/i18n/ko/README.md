@@ -3,11 +3,31 @@
 </p>
 
 <p align="center">
+  <strong>FastAPI 인가 버그를 AI가 고치고, 코드에 손대기 전에 격리 컨테이너에서 증명합니다.</strong>
+</p>
+
+<p align="center">
+  <a href="https://github.com/casing1/authzest/actions/workflows/ci.yml"><img src="https://github.com/casing1/authzest/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://github.com/casing1/authzest/releases/tag/v0.1.0"><img src="https://img.shields.io/github/v/release/casing1/authzest?label=release&color=2ea44f" alt="릴리스"></a>
+  <img src="https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white" alt="Python 3.12">
+  <img src="https://img.shields.io/badge/target-FastAPI-009688?logo=fastapi&logoColor=white" alt="대상: FastAPI">
+  <img src="https://img.shields.io/badge/OWASP-API1%3A2023%20BOLA-E34F26" alt="OWASP API1:2023, 객체 수준 인가 실패">
+  <a href="../../../LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT 라이선스"></a>
+</p>
+
+<p align="center">
+  <a href="#동작-방식">동작 방식</a> ·
+  <a href="#시연">시연</a> ·
+  <a href="#지원-플랫폼">지원 플랫폼</a> ·
+  <a href="#빠른-시작">빠른 시작</a> ·
+  <a href="#원래-목표와-로드맵">로드맵</a> ·
+  <a href="INDEX.md">문서</a>
+</p>
+
+<p align="center">
   <a href="../../../README.md">English</a> ·
   <strong>한국어</strong>
 </p>
-
-# AuthZest
 
 AuthZest는 FastAPI에서 흔한 인가 버그를 찾아 고칩니다. 소유자를 확인하지 않아 다른 사용자의 객체를
 돌려주는 GET 엔드포인트입니다(OWASP API1, 객체 수준 인가 실패). Codex가 PoC 요청과 수정안을 쓰면,
@@ -15,14 +35,58 @@ AuthZest는 격리된 컨테이너에서 버그가 실제로 있었는지, 수�
 직접 검토한 기대 답과 비교해 증명합니다. 그 뒤에만 파일 변경을 제안하며, 되돌릴 수 있는 백업을
 남깁니다.
 
+![대시보드의 수정 전·후 검사: 수정 전 검토 사례 5개 중 5개, 수정 후 5개 중 5개 일치](../../assets/readme/dashboard-cases.ko.png)
+
+<p align="center"><sub>2026-12-01 실제 실행 화면입니다. 수정 전에는 결함이 재현되고, 수정 후에는 검토한 사례가 모두 일치합니다.</sub></p>
+
 **AuthZest 0.1.0은 2026-11-26에 릴리스했습니다.**
 [릴리스와 다운로드](https://github.com/casing1/authzest/releases/tag/v0.1.0) ·
 [릴리스 노트](releases/0.1.0.md) · [변경 기록](CHANGELOG.md)
 
-## 0.1.0이 하는 일
+## 핵심 기능
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🧪 의견이 아니라 증명</h3>
+      판정은 직접 검토한 사례로 합니다. 수정 전에는 버그가 재현돼야 하고, 수정 후에는 모든 사례가
+      일치해야 합니다. 모델의 설명은 판정에 쓰지 않습니다.
+    </td>
+    <td width="50%" valign="top">
+      <h3>📦 격리 실행</h3>
+      수정 전·후 검사는 대상 앱을 네트워크 없이, 파일은 읽기 전용으로 고정 컨테이너에서 실행합니다.
+      기대 답은 내 컴퓨터를 벗어나지 않습니다.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>✋ 단계마다 직접 승인</h3>
+      공유, 복사, 컨테이너 실행, 쓰기마다 한 번만 쓰는 코드를 입력해야 넘어갑니다. Enter는 거절이고,
+      코드는 300초 뒤 만료됩니다.
+    </td>
+    <td width="50%" valign="top">
+      <h3>↩️ 되돌리기 가능</h3>
+      다른 편집이 없었는지 확인한 뒤 원본을 원자적으로 교체하고, 백업과 복구 기록을 남깁니다. 명령 하나로
+      원래대로 돌립니다.
+    </td>
+  </tr>
+</table>
+
+## 동작 방식
+
+```mermaid
+flowchart LR
+    A["Your FastAPI file<br/>and policy"] -->|share| B["Codex<br/>PoC and repair"]
+    B -->|copy, run-before| C["Before check<br/>isolated container"]
+    C -->|apply-private, run-after| D["After check<br/>isolated container"]
+    D -->|apply-original| E["Original written<br/>with a backup"]
+    E -.->|repo-restore| A
+    R[("Reviewed cases<br/>stay on the host")] -.-> C
+    R -.-> D
+```
 
 `authzest repo-fix`는 다른 폴더의 독립 FastAPI 파일 하나, 직접 쓴 정책, 수정 전·후 기대 답을 적은 GET
-사례 4–8개를 받습니다. 그리고 아래 단계를 진행하는데, 단계마다 한 번만 쓰는 코드를 입력해야 넘어갑니다.
+사례 4–8개를 받습니다. 위 그림의 화살표마다 한 번만 쓰는 코드를 입력해야 넘어갑니다.
 
 1. 공유: Codex는 선택한 파일과 정책만 받아 HTTP PoC 요청과 한 파일 수정안을 돌려줍니다. 기대 답은
    내 컴퓨터를 벗어나지 않습니다.
@@ -34,12 +98,12 @@ AuthZest는 격리된 컨테이너에서 버그가 실제로 있었는지, 수�
    백업과 복구 기록을 남깁니다.
 5. 되돌리기: 파일이 수정본 그대로라면 `authzest repo-restore`로 원래대로 돌립니다.
 
-모델 출력은 신뢰하지 않는 데이터로 다룹니다. 판정은 모델의 설명이 아니라 직접 검토한 사례로 합니다.
+모델 출력은 신뢰하지 않는 데이터로 다룹니다.
 
 ## 시연
 
-아래 화면은 2026-12-01에 main 브랜치로 실행한 결과입니다. 노트 예제를 `gpt-5.6-sol` 모델과 macOS
-arm64의 Docker Desktop으로 돌렸습니다.
+아래 화면은 2026-12-01에 main 브랜치로 실행한 결과입니다. 노트 예제를 `gpt-5.6-sol` 모델과 Apple
+silicon Mac의 Docker Desktop으로 돌렸습니다.
 
 터미널은 단계마다 코드를 받은 뒤에 진행하고, 파일을 쓴 다음 요청하면 복구합니다. 아래 화면은 기록한
 출력에서 긴 JSON을 `…` 줄로 줄이고 홈 폴더를 `~`로 바꾼 발췌입니다. 녹화할 때는 보조 스크립트가 화면에
@@ -47,18 +111,13 @@ arm64의 Docker Desktop으로 돌렸습니다.
 
 ![repo-fix 터미널 발췌: 코드 여섯 개 입력, original-applied, 이어서 repo-restore가 restored를 보고](../../assets/readme/repo-fix-terminal.png)
 
-대시보드는 저장한 결과를 읽기 전용으로 엽니다. 수정 전에는 검토한 사례 다섯 개가 모두 수정 전 답과
-일치해 결함이 재현됐습니다. `other` 사례에서 `test-bob`이 노트 1을 읽으면 200을 받습니다. 수정 후에는
-다섯 개 모두 수정 후 답과 일치하고, `other`는 이제 403을 받습니다.
-
-![대시보드의 수정 전·후 검사, 둘 다 검토한 사례 5개 중 5개 일치](../../assets/readme/dashboard-cases.ko.png)
-
-재구성한 diff에는 소유자 확인이 들어갑니다. 모델이 모듈 docstring 문구도 바꿨지만 동작은 달라지지
-않습니다.
+대시보드는 저장한 결과를 읽기 전용으로 엽니다. 수정 전에는 `other` 사례(`test-bob`이 노트 1을 읽음)가
+200을 받아 결함이 재현됐고, 수정 후에는 `other`가 403을 받으며 나머지 네 사례는 그대로입니다. 재구성한
+diff에는 소유자 확인이 들어갑니다. 모델이 모듈 docstring 문구도 바꿨지만 동작은 달라지지 않습니다.
 
 ![노트 소유자가 x-user와 다르면 403을 돌려주도록 app.py를 고친 대시보드 diff](../../assets/readme/dashboard-diff.ko.png)
 
-실제 모델(`gpt-5.6-sol`), Docker Desktop, macOS arm64로 확인한 실행입니다.
+실제 모델(`gpt-5.6-sol`)과 Apple silicon Mac의 Docker Desktop으로 확인한 실행입니다.
 
 | 예제                                             | 결함                             | 수정 전(재현) | 수정 후 | 원본 쓰기와 복구 | 실행                                |
 | ------------------------------------------------ | -------------------------------- | ------------- | ------- | ---------------- | ----------------------------------- |
@@ -68,10 +127,28 @@ arm64의 Docker Desktop으로 돌렸습니다.
 주문 앱은 일부러 다르게 만들었습니다. 사용자를 `Depends` 헬퍼로 받고, 지원팀은 모든 주문을 읽을 수
 있으며, 없는 주문은 계속 404여야 합니다. 수정안은 이 동작을 모두 지켜야 합니다.
 
+## 지원 플랫폼
+
+`repo-fix`는 호스트에 두 가지를 요구합니다. 파일을 no-follow 핸들로만 읽고 쓰기 때문에 POSIX 운영체제여야
+하고, 고정 runtime 이미지가 `linux/arm64`용으로만 만들어져 있어 Docker 엔진이 `linux/arm64`를 실행해야
+합니다.
+
+| 호스트                              | `repo-fix`와 `repo-restore` | 비고                                                                             |
+| ----------------------------------- | --------------------------- | -------------------------------------------------------------------------------- |
+| Apple silicon macOS, Docker Desktop | ✅ 확인함                   | 두 예제로 실제 실행 네 번                                                        |
+| arm64 Linux, Docker Engine          | ⚠️ 확인 안 함               | 위 두 조건은 맞지만 아직 실행해 보지 않았습니다                                  |
+| Intel·AMD(x86_64) Linux와 macOS     | ❌ 0.1.0 미지원             | 엔진이 x86_64로 보고되고, 고정 이미지는 `linux/arm64`뿐입니다                    |
+| Windows                             | ❌ 0.1.0 미지원             | 일반 Windows는 파일 검사에서 거부되고, x86_64 PC의 WSL2는 이미지 제약에 걸립니다 |
+
+정적 검사는 Python 3.12가 도는 곳이면 어디서나 씁니다. 순수 Python이고, Linux·macOS·Windows용 릴리스
+실행 파일은 CI에서 빌드한 뒤 `scan`으로 스모크 테스트합니다. x86_64 지원은
+[로드맵](#원래-목표와-로드맵)에 있습니다.
+
 ## 빠른 시작
 
-필요한 것: macOS arm64, Python 3.12, Node.js 22.13 이상(22.x) 또는 24, Docker Desktop, ChatGPT 계정으로
-로그인한 Codex CLI `0.153.0`.
+필요한 것: 위 표의 처음 두 줄에 해당하는 호스트, Python 3.12, Docker, 대시보드용 Node.js 22.13 이상(22.x)
+또는 24, ChatGPT 계정으로 로그인한 Codex CLI `0.153.0`. 아래 명령은 POSIX 셸(macOS 터미널이나 Linux
+셸) 기준입니다.
 
 소스 checkout에서 설치합니다.
 
@@ -156,7 +233,7 @@ umask 077
 ## 그 밖의 기능
 
 - 정적 검사: `authzest scan PATH`는 코드를 import하거나 실행하지 않고 FastAPI·router 라우트, prefix,
-  의존성을 텍스트나 JSON으로 보여 줍니다.
+  의존성을 텍스트나 JSON으로 보여 줍니다. Linux, macOS, Windows에서 모두 동작합니다.
 - 대시보드: 정적 목록을 보고 저장 결과를 읽기 전용으로 엽니다.
 - owner-read 예제: 동봉한 보관 노트 시나리오를 단계별로 고치는 이전 흐름으로, CLI와 선택형 GUI 작업
   공간에서 쓸 수 있습니다. [결과 화면 안내](guides/RESULT_VIEWER.md)를 보세요.
@@ -172,6 +249,7 @@ AuthZest는 범용 FastAPI 프로젝트의 인가 결함을 분석하고 자동�
 2. 그 그래프에서 문맥을 고르는 다중 파일 수정 제안.
 3. 실제 프로젝트의 runtime 자동 준비: 의존성, 데이터베이스, 데이터 시드.
 4. JWT 테스트 신원 같은 인증 어댑터와 다른 HTTP 메서드.
+5. `linux/amd64` runtime 이미지. Intel·AMD 컴퓨터와 WSL2를 쓰는 Windows에서도 `repo-fix`가 돌게 합니다.
 
 ## 개발과 검증
 
@@ -186,8 +264,8 @@ npm --prefix frontend test
 node scripts/check_docs.mjs
 ```
 
-CI는 pull request마다 Python 테스트, 프런트엔드 검사, CodeQL을 실행합니다. [기여 안내](CONTRIBUTING.md)와
-[문서 색인](INDEX.md)을 참고하세요.
+CI는 pull request마다 Python 테스트, 프런트엔드 검사, CodeQL을 실행하고, 이식성 검사는 Windows에서도
+돌립니다. [기여 안내](CONTRIBUTING.md)와 [문서 색인](INDEX.md)을 참고하세요.
 
 ## 보안, 참고 자료, 라이선스
 

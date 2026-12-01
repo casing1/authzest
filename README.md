@@ -3,11 +3,31 @@
 </p>
 
 <p align="center">
+  <strong>AI repairs for FastAPI authorization bugs, proven in isolated containers before they touch your code.</strong>
+</p>
+
+<p align="center">
+  <a href="https://github.com/casing1/authzest/actions/workflows/ci.yml"><img src="https://github.com/casing1/authzest/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://github.com/casing1/authzest/releases/tag/v0.1.0"><img src="https://img.shields.io/github/v/release/casing1/authzest?label=release&color=2ea44f" alt="Release"></a>
+  <img src="https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white" alt="Python 3.12">
+  <img src="https://img.shields.io/badge/target-FastAPI-009688?logo=fastapi&logoColor=white" alt="Target: FastAPI">
+  <img src="https://img.shields.io/badge/OWASP-API1%3A2023%20BOLA-E34F26" alt="OWASP API1:2023, broken object level authorization">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
+</p>
+
+<p align="center">
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#demo">Demo</a> ·
+  <a href="#platform-support">Platform support</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#original-goal-and-roadmap">Roadmap</a> ·
+  <a href="docs/README.md">Docs</a>
+</p>
+
+<p align="center">
   <strong>English</strong> ·
   <a href="docs/i18n/ko/README.md">한국어</a>
 </p>
-
-# AuthZest
 
 AuthZest finds and fixes a common FastAPI authorization bug: a GET endpoint that returns another
 user's object because it never checks who owns it (OWASP API1, broken object level authorization).
@@ -16,15 +36,59 @@ that the bug was real and that the repair fixes it without breaking legitimate a
 expected answers you reviewed yourself. Only after that does it offer to change your file, and it
 keeps a backup you can restore.
 
+![Dashboard before and after checks: 5 of 5 reviewed cases match before the repair and 5 of 5 after](docs/assets/readme/dashboard-cases.png)
+
+<p align="center"><sub>A real run on 2026-12-01: the defect reproduces before the repair, and every reviewed case matches after it.</sub></p>
+
 **AuthZest 0.1.0 was released on 2026-11-26.**
 [Release and downloads](https://github.com/casing1/authzest/releases/tag/v0.1.0) ·
 [Release notes](docs/releases/0.1.0.md) · [Changelog](CHANGELOG.md)
 
-## What 0.1.0 does
+## Highlights
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🧪 Proof, not opinion</h3>
+      The verdict comes from cases you reviewed. The bug must reproduce before the repair, and every
+      case must match after it. The model's own explanation never decides.
+    </td>
+    <td width="50%" valign="top">
+      <h3>📦 Isolated runs</h3>
+      Before and after checks run the target in pinned containers with no network and read-only
+      files. Your expected answers never leave your machine.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>✋ You approve each step</h3>
+      Sharing, copying, each container run and each write wait for a one-time code you type. Enter
+      declines, and every code expires after 300 seconds.
+    </td>
+    <td width="50%" valign="top">
+      <h3>↩️ Safe to undo</h3>
+      The original is replaced atomically after an edit-conflict check, with a backup and a
+      recovery record. One command puts it back.
+    </td>
+  </tr>
+</table>
+
+## How it works
+
+```mermaid
+flowchart LR
+    A["Your FastAPI file<br/>and policy"] -->|share| B["Codex<br/>PoC and repair"]
+    B -->|copy, run-before| C["Before check<br/>isolated container"]
+    C -->|apply-private, run-after| D["After check<br/>isolated container"]
+    D -->|apply-original| E["Original written<br/>with a backup"]
+    E -.->|repo-restore| A
+    R[("Reviewed cases<br/>stay on the host")] -.-> C
+    R -.-> D
+```
 
 `authzest repo-fix` takes one self-contained FastAPI file in another folder, a policy you wrote and
-4–8 GET cases with the answers you expect before and after the repair. Then it runs these steps,
-each only after you type its one-time code:
+4–8 GET cases with the answers you expect before and after the repair. Each arrow above waits for
+its one-time code:
 
 1. Share: Codex receives exactly the selected file and policy and returns an HTTP PoC request and a
    one-file repair. Your expected answers never leave your machine.
@@ -36,13 +100,12 @@ each only after you type its one-time code:
    nobody edited it in the meantime. A backup and recovery record are kept.
 5. Undo: `authzest repo-restore` puts the original back as long as the file still holds the repair.
 
-The model's output is treated as untrusted data. The verdict comes from your reviewed cases, never
-from the model's own explanation.
+The model's output is treated as untrusted data.
 
 ## Demo
 
 These captures come from a run on 2026-12-01 with the main branch: the notes example, model
-`gpt-5.6-sol`, Docker Desktop on macOS arm64.
+`gpt-5.6-sol`, Docker Desktop on a Mac with Apple silicon.
 
 The terminal asks for a code before each step, then writes the file and restores it on request. The
 excerpt below is the recorded output with long JSON shortened to `…` lines and the home folder shown
@@ -50,18 +113,14 @@ as `~`. A helper script typed each displayed code for the recording.
 
 ![Terminal excerpt of repo-fix: six typed codes, original-applied, then repo-restore reports restored](docs/assets/readme/repo-fix-terminal.png)
 
-The dashboard opens the saved result read-only. Before the repair, all five reviewed cases match
-their before answers, so the defect is reproduced: in case `other`, `test-bob` reads note 1 and
-gets 200. After the repair, all five match their after answers, and `other` now gets 403.
-
-![Dashboard before and after checks, each with 5 of 5 reviewed cases matching](docs/assets/readme/dashboard-cases.png)
-
-The rebuilt diff adds the owner check. The model also reworded the module docstring, which does not
-change behaviour.
+The dashboard opens the saved result read-only. Before the repair, case `other` (`test-bob` reading
+note 1) gets 200, so the defect is reproduced; after it, `other` gets 403 and the other four cases
+still behave as before. The rebuilt diff adds the owner check. The model also reworded the module
+docstring, which does not change behaviour.
 
 ![Dashboard diff of app.py adding a 403 response when the note owner differs from x-user](docs/assets/readme/dashboard-diff.png)
 
-Verified runs with a real model (`gpt-5.6-sol`), Docker Desktop and macOS arm64:
+Verified runs with a real model (`gpt-5.6-sol`) and Docker Desktop on a Mac with Apple silicon:
 
 | Example                                    | Defect                            | Before (reproduced) | After | Original write and restore | Runs                                       |
 | ------------------------------------------ | --------------------------------- | ------------------- | ----- | -------------------------- | ------------------------------------------ |
@@ -71,10 +130,28 @@ Verified runs with a real model (`gpt-5.6-sol`), Docker Desktop and macOS arm64:
 The orders app differs on purpose: the user comes from a `Depends` helper, support staff may read
 every order, and an unknown order must stay 404. The repair has to keep those behaviours.
 
+## Platform support
+
+`repo-fix` needs two things from the host: a POSIX operating system, because it reads and writes
+files only through no-follow file handles, and a Docker engine that runs `linux/arm64`, because the
+pinned runtime images are built for that platform only.
+
+| Host                                   | `repo-fix` and `repo-restore` | Notes                                                                             |
+| -------------------------------------- | ----------------------------- | --------------------------------------------------------------------------------- |
+| macOS on Apple silicon, Docker Desktop | ✅ Verified                   | Four real runs on the two examples                                                |
+| Linux on arm64, Docker Engine          | ⚠️ Untested                   | Meets both requirements above; not run yet                                        |
+| Intel or AMD (x86_64) Linux and macOS  | ❌ Not in 0.1.0               | The engine reports x86_64, and only `linux/arm64` images are pinned               |
+| Windows                                | ❌ Not in 0.1.0               | Native Windows is refused by the file checks; WSL2 on x86_64 hits the image limit |
+
+The static scan runs anywhere Python 3.12 does: it is pure Python, and the release executables for
+Linux, macOS and Windows are built and smoke-tested in CI with `scan`. Supporting
+x86_64 hosts is on the [roadmap](#original-goal-and-roadmap).
+
 ## Quick start
 
-Requirements: macOS arm64, Python 3.12, Node.js 22.13+ (22.x) or 24, Docker Desktop, and Codex CLI
-`0.153.0` signed in with your ChatGPT account.
+Requirements: a host from the first two rows above, Python 3.12, Docker, Node.js 22.13+ (22.x) or 24
+for the dashboard, and Codex CLI `0.153.0` signed in with your ChatGPT account. The commands below
+use a POSIX shell (macOS Terminal or a Linux shell).
 
 Install from the source checkout:
 
@@ -161,7 +238,8 @@ owner, a non-owner (the regression), an anonymous caller and normal use. The
 ## Other features
 
 - Static scan: `authzest scan PATH` lists FastAPI and router routes, prefixes and dependencies
-  without importing or running the code, as readable text or JSON.
+  without importing or running the code, as readable text or JSON. It works on Linux, macOS and
+  Windows.
 - Dashboard: browse a static inventory and open saved results read-only.
 - Owner-read example: an earlier, fully guided repair of a bundled archived-note scenario, available
   in the CLI and an opt-in GUI workspace. See the [result viewer guide](docs/guides/RESULT_VIEWER.md).
@@ -177,6 +255,8 @@ defect instead of a broad, unverified claim. Next:
 2. Multi-file proposals that choose their context from that graph.
 3. Automatic runtime setup for real projects: dependencies, databases and data seeding.
 4. Authentication adapters, such as JWT test identities, and other HTTP methods.
+5. `linux/amd64` runtime images, so `repo-fix` also runs on Intel and AMD machines, including
+   Windows through WSL2.
 
 ## Development and verification
 
@@ -191,8 +271,9 @@ npm --prefix frontend test
 node scripts/check_docs.mjs
 ```
 
-CI runs the Python suite, the frontend checks and CodeQL on every pull request. See
-[Contributing](CONTRIBUTING.md) and the [documentation index](docs/README.md).
+CI runs the Python suite, the frontend checks and CodeQL on every pull request, plus a Windows job
+for the portable checks. See [Contributing](CONTRIBUTING.md) and the
+[documentation index](docs/README.md).
 
 ## Security, references and license
 
