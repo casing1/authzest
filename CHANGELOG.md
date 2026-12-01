@@ -34,6 +34,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   Apple silicon and untested on arm64 Linux. It does not run on x86_64 hosts or Windows in 0.1.0,
   because it needs a POSIX host and a `linux/arm64` Docker engine. The static scan runs everywhere.
   The page also gained badges, section navigation, a highlights grid and a flow diagram.
+- The README has a technical design section ([#237](https://github.com/casing1/authzest/issues/237)).
+  It covers the architecture, the AST parser and its rules, input capture and hash identities, the
+  Codex App Server contract, the isolated A/B containers, the pass and fail rules, the consent codes,
+  the original write and recovery steps, and testing.
 
 ### Removed
 

@@ -31,6 +31,9 @@ AuthZest의 주요 변경사항을 기록합니다.
   `repo-fix`는 Apple silicon macOS에서 확인했고 arm64 Linux에서는 확인하지 않았습니다. POSIX 호스트와
   `linux/arm64` Docker 엔진이 필요해 0.1.0에서는 x86_64 호스트와 Windows에서 돌지 않습니다. 정적 검사는
   어디서나 됩니다. 배지, 절 이동 링크, 핵심 기능 카드, 흐름도도 더했습니다.
+- README에 기술 설계 절을 넣었습니다([#237](https://github.com/casing1/authzest/issues/237)). 구조, AST 파서와
+  규칙, 입력 캡처와 해시 식별자, Codex App Server 계약, 격리된 A/B 컨테이너, 통과·실패 판정 규칙, 승인 코드,
+  원본 쓰기와 복구 단계, 테스트를 다룹니다.
 
 ### 제거
 

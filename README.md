@@ -20,6 +20,7 @@
   <a href="#demo">Demo</a> ·
   <a href="#platform-support">Platform support</a> ·
   <a href="#quick-start">Quick start</a> ·
+  <a href="#technical-design">Technical design</a> ·
   <a href="#original-goal-and-roadmap">Roadmap</a> ·
   <a href="docs/README.md">Docs</a>
 </p>
@@ -215,6 +216,134 @@ Run `repo-fix` with `--preview-only` first. It reads the two files, shows exactl
 shared and prints the `case_basis` your case file must copy. Then write 4–8 cases covering the
 owner, a non-owner (the regression), an anonymous caller and normal use. The
 [external fix guide](docs/guides/REPOSITORY_HTTP_FIX.md) has the case format.
+
+## Technical design
+
+This section describes how 0.1.0 is built. The [reference documents](docs/README.md) give the full
+contracts.
+
+### Architecture
+
+| Layer           | Location                                         | Role                                                                      |
+| --------------- | ------------------------------------------------ | ------------------------------------------------------------------------- |
+| CLI             | `src/authzest/cli.py`                            | Typer commands, interactive decisions and the final JSON result.          |
+| Static analysis | `src/authzest/parser/`, `src/authzest/analyzer/` | AST route and dependency discovery, no-follow input capture.              |
+| Model adapter   | `src/authzest/codex/`                            | Request and response contracts, the Codex App Server client.              |
+| Workflow        | `src/authzest/runner/`                           | `repo-fix` steps, private copy, A/B phases, original write and restore.   |
+| Runtime guests  | `runtime/repository_http/`                       | Pinned A/B image recipes, the app launcher (A) and the request relay (B). |
+| Dashboard       | `src/authzest/api/`, `frontend/`                 | FastAPI backend and a React + TypeScript (Vite) viewer for saved results. |
+
+The Python package has about 40,000 lines in `src/`. Its only required runtime dependency is Typer;
+the parser uses nothing outside the standard library.
+
+### The parser
+
+The parser reads source with Python's standard `ast` module. It never imports or runs the scanned
+code. The [parser reference](docs/reference/PARSER_SCOPE.md) lists every supported form; in short:
+
+- **Owners.** Only objects built from a recognized `fastapi` import count as applications or routers,
+  including import aliases such as `APIRouter as Router`. A method named `get` on another object is
+  ignored.
+- **Routes.** Decorators `get`, `post`, `put`, `patch`, `delete`, `options` and `head` with one literal
+  path string. Each route keeps its method, function, file and line.
+- **Prefixes.** Literal `APIRouter(prefix=...)` and `include_router(..., prefix=...)` values are joined
+  exactly, across nested and repeated mounts. Imports between files are resolved from a module index of
+  the scanned tree, never from `sys.path` or installed packages.
+- **Dependencies.** `Depends` and `Security` calls in parameter defaults, `Annotated` metadata and
+  decorator `dependencies` lists, plus those inherited from the application, router and include site.
+- **No guessing.** A dynamic path, conditional registration, import cycle or unknown argument produces a
+  diagnostic code and marks the report `partial` instead of an invented route.
+- **Identity.** Each registration gets `route-` + SHA-256 of its canonical JSON evidence, so moving or
+  changing a declaration changes its ID.
+
+`repo-fix` runs the same parser on the selected file, and the routes it finds are part of the evidence
+sent to the model.
+
+### Input capture and identities
+
+- The source (≤16 KiB) and policy (≤8 KiB) are read through no-follow file handles relative to an
+  opened directory, so a symlink or swapped path cannot redirect the read.
+- Every request, response, case set, plan and phase result is identified by SHA-256 over canonical
+  JSON: sorted keys, compact separators, no `NaN`, and duplicate keys rejected while parsing.
+- The case file's `basis` repeats the hashes of the exact source and policy bytes. Editing either file
+  changes the hashes, and the old case file is then refused.
+
+### The model contract
+
+AuthZest talks to Codex through the App Server protocol, JSON-RPC over stdio
+(`codex app-server --listen stdio://`), with Codex CLI pinned to `0.153.0`.
+
+- **Session settings.** Each request uses a new ephemeral thread with a read-only sandbox and no
+  network. Web search, tools, memories, history and model fallback are turned off. AuthZest checks that
+  the thread reports these settings back before it sends the prompt.
+- **What is sent.** The selected file, the policy, the parser's route evidence, the HTTP interface and
+  fixed instructions. The reviewed cases and their expected answers are never sent.
+- **Output schema.** The model must return one JSON object (≤256 KiB) that matches a strict schema:
+  - `status` is one of `proposed-change`, `no-change`, `unknown` or `refused`.
+  - `before_sha256` must equal the hash of the current file, so a repair written for another version is
+    refused.
+  - `after_text` (≤16 KiB) must parse with `ast.parse`, stay within 4,096 AST nodes and depth 64, and
+    differ from the original.
+  - The PoC is data: one `GET`, a literal relative path, and at most three headers chosen from
+    `x-user`, `x-user-id` and `x-role`, each value starting with `test-`.
+
+### Isolated A/B checks
+
+Each check runs on a fresh private copy, never on your original file. Two containers take part:
+
+| Role | What it runs                                                                                                                         | Limits                         |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------ |
+| A    | Your app under Uvicorn on `127.0.0.1:8765`, lifespan off, no authentication overrides; read-only source mount; network `none`        | 512 MiB, 1 CPU, 64 processes   |
+| B    | The request relay; no file mounts; joins only A's network namespace; receives the case requests on stdin, never the expected answers | 128 MiB, 0.5 CPU, 32 processes |
+
+Both containers run as UID 65532 with a read-only root file system, all Linux capabilities dropped,
+`no-new-privileges`, no published ports, no logs and a `noexec` temporary directory. The two images are
+built once from a Python base pinned by digest and 14 wheels installed offline with
+`pip --require-hashes`, and containers are created with `--pull=never`. Before each phase, AuthZest
+checks the Docker engine and both image IDs against the saved runtime profile.
+
+A phase has 40 seconds, of which setup may use at most 10; cleanup then gets 10 more seconds. B opens
+one new connection per case, follows no redirects and makes no retries. Both containers must be removed
+and the removal confirmed.
+
+### Decision rules
+
+1. **PoC coverage.** The model's PoC, with its headers turned into a map, must equal the designated
+   regression request exactly. Otherwise the run stops with `poc-not-covered`.
+2. **Case outcome.** A response must have a 2xx or 4xx status. Its status and body, as canonical JSON,
+   must equal the expected answer for that phase byte for byte, so `true`, `1` and `1.0` stay distinct.
+3. **Before passes** when every case matches its before answer, cleanup is confirmed, and the regression
+   case's response differs from its after answer. That last part proves the defect was really there.
+4. **After passes** when every case matches its after answer and cleanup is confirmed.
+5. `verified_fix` is `true` only when both phases pass.
+
+### Consent gates
+
+Each of the six steps prints a code made of the action name and six random hex digits from Python's
+`secrets` module, such as `run-before 11a9a5`. Only that exact phrase continues. Enter declines, and the
+code expires after 300 seconds.
+
+### Writing the original and recovery
+
+1. Save a private recovery folder under `~/.authzest/recovery/` with the original bytes, the repaired
+   bytes and a record of intent, and sync it to disk.
+2. Write the repair to a temporary file in the same directory through the opened directory handle,
+   then copy the original's mode, group and extended attributes onto it.
+3. Re-read the original. If its bytes or file identity (device, inode, mode, owner, links, size and
+   timestamps) changed since capture, stop with `original-conflict`.
+4. Rename the temporary file over the original in one atomic step, sync the directory, then read the
+   file back and compare bytes and metadata.
+5. `authzest repo-restore` puts the backup back only while the file still holds exactly the repaired
+   bytes. Any later edit makes it refuse, so your own changes are never overwritten.
+
+### Testing
+
+- 10,980 pytest tests in 201 files cover the parser, contracts, App Server protocol handling, phases,
+  file safety and the CLI.
+- Node tests cover the dashboard, the documentation checker and the formatter guard.
+- CI runs on every pull request: the Python suite and frontend checks on Linux, portable checks on
+  Windows, and CodeQL.
+- The real-model runs in the [demo table](#demo) cover the full flow end to end.
 
 ## Scope and limits
 
