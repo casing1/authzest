@@ -48,27 +48,23 @@ keeps a backup you can restore.
 
 <table>
   <tr>
-    <td width="50%" valign="top">
-      <h3>🧪 Your cases decide</h3>
-      The bug must reproduce before the repair, and every case must match its expected answer after
-      it. Only the cases you reviewed count; the model's explanation plays no part in the verdict.
+    <td width="50%" align="center" valign="top">
+      <strong>🧪 Your cases decide</strong><br>
+      The bug must reproduce before the repair and every case must match after it. The model's explanation never counts.
     </td>
-    <td width="50%" valign="top">
-      <h3>📦 Isolated runs</h3>
-      Before and after checks run the target in pinned containers with the network off and files
-      read-only. Your expected answers never leave your machine.
+    <td width="50%" align="center" valign="top">
+      <strong>📦 Isolated runs</strong><br>
+      The target runs in pinned containers with no network and read-only files. Expected answers stay on your machine.
     </td>
   </tr>
   <tr>
-    <td width="50%" valign="top">
-      <h3>✋ You approve each step</h3>
-      Sharing, copying, each container run and each write wait for a one-time code you type. Enter
-      declines, and every code expires after 300 seconds.
+    <td width="50%" align="center" valign="top">
+      <strong>✋ You approve each step</strong><br>
+      Sharing, copying, each run and each write wait for a one-time code you type. Codes expire after 300 seconds.
     </td>
-    <td width="50%" valign="top">
-      <h3>↩️ Safe to undo</h3>
-      The original is replaced atomically after an edit-conflict check, with a backup and a
-      recovery record, and <code>authzest repo-restore</code> puts it back.
+    <td width="50%" align="center" valign="top">
+      <strong>↩️ Safe to undo</strong><br>
+      The original is swapped atomically after a conflict check, with a backup. <code>authzest repo-restore</code> puts it back.
     </td>
   </tr>
 </table>
