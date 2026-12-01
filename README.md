@@ -86,7 +86,6 @@ flowchart LR
     R -.-> D
 ```
 
-
 `authzest repo-fix` takes one self-contained FastAPI file in another folder, a policy you wrote and
 4–8 GET cases with the answers you expect before and after the repair. Each arrow above waits for
 its one-time code:
