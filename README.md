@@ -77,14 +77,15 @@ keeps a backup you can restore.
 
 ```mermaid
 flowchart LR
-    A["Your FastAPI file<br/>and policy"] -->|share| B["Codex<br/>PoC and repair"]
-    B -->|copy, run-before| C["Before check<br/>isolated container"]
-    C -->|apply-private, run-after| D["After check<br/>isolated container"]
+    A["Your FastAPI file<br/>and policy"] -->|share| B["Codex writes<br/>PoC and repair"]
+    B -->|copy, run-before| C["Before check<br/>bug must reproduce"]
+    C -->|apply-private, run-after| D["After check<br/>every case must match"]
     D -->|apply-original| E["Original written<br/>with a backup"]
-    E -.->|repo-restore| A
+    E -.->|repo-restore| F["Original<br/>restored"]
     R[("Reviewed cases<br/>stay on the host")] -.-> C
     R -.-> D
 ```
+
 
 `authzest repo-fix` takes one self-contained FastAPI file in another folder, a policy you wrote and
 4–8 GET cases with the answers you expect before and after the repair. Each arrow above waits for

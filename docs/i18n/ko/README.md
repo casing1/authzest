@@ -76,14 +76,15 @@ AuthZest는 격리된 컨테이너에서 버그가 실제로 있었는지, 수�
 
 ```mermaid
 flowchart LR
-    A["Your FastAPI file<br/>and policy"] -->|share| B["Codex<br/>PoC and repair"]
-    B -->|copy, run-before| C["Before check<br/>isolated container"]
-    C -->|apply-private, run-after| D["After check<br/>isolated container"]
+    A["Your FastAPI file<br/>and policy"] -->|share| B["Codex writes<br/>PoC and repair"]
+    B -->|copy, run-before| C["Before check<br/>bug must reproduce"]
+    C -->|apply-private, run-after| D["After check<br/>every case must match"]
     D -->|apply-original| E["Original written<br/>with a backup"]
-    E -.->|repo-restore| A
+    E -.->|repo-restore| F["Original<br/>restored"]
     R[("Reviewed cases<br/>stay on the host")] -.-> C
     R -.-> D
 ```
+
 
 `authzest repo-fix`는 다른 폴더의 독립 FastAPI 파일 하나, 직접 쓴 정책, 수정 전·후 기대 답을 적은 GET
 사례 4–8개를 받습니다. 위 그림의 화살표마다 한 번만 쓰는 코드를 입력해야 넘어갑니다.
