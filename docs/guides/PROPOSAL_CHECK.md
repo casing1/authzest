@@ -25,7 +25,7 @@ see the [integrated review demonstration](REVIEW_DEMO.md). It neither reads a bu
 
 ## Try the command
 
-From the repository root with the [development environment](../../README.md#development-setup)
+From the repository root with the [development environment](../../README.md#development-and-verification)
 active, on a supported POSIX system:
 
 ```bash

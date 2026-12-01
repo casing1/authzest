@@ -23,8 +23,15 @@ AuthZest의 주요 변경사항을 기록합니다.
 - 모듈 사이에 복사돼 있던 헬퍼를 하나씩만 남겼습니다. 파일 `stat` 식별, JSON 중복 키 거부, LF 기준
   unified diff, 확인 문구 입력, 두 runtime이 함께 쓰는 Engine 메타데이터 관찰, App Server 요청 검사가
   대상입니다. 결과, 오류 코드와 메시지는 그대로이고 이미지에 고정된 파일도 바뀌지 않았습니다.
+- README를 `repo-fix` 중심으로 다시 쓰고, 2026-12-01에 노트 예제와 `gpt-5.6-sol`로 실제 실행한
+  터미널 발췌와 대시보드 화면을 넣었습니다. 수정 전 5/5, 수정 후 5/5였고 원본을 쓴 뒤 복구했습니다
+  ([#232](https://github.com/casing1/authzest/issues/232)). 없어진 README 제목을 가리키던 안내 문서
+  링크는 새 제목으로 고쳤습니다.
 
 ### 제거
+
+- 일본어·러시아어 README 번역을 지웠습니다([#232](https://github.com/casing1/authzest/issues/232)).
+  README는 영어와 한국어로만 두고, 문서 검사도 이 두 개만 요구합니다.
 
 - 어떤 CLI 명령에서도 쓰이지 않던 이전 단계 소스 모듈과 그 테스트를 지웠습니다
   ([#228](https://github.com/casing1/authzest/issues/228)). S2–S4 외부 저장소 모듈과 `runtime/repository/`, 소유 사례 계획을 포함한 #80·#81

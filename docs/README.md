@@ -324,8 +324,7 @@ remain in issues/changelog/releases; issue-count percentages do not measure prod
 
 ## Guides and languages
 
-English is the canonical language. Every repository-owned Markdown document has Korean content;
-the project README also has [Japanese](i18n/ja/README.md) and [Russian](i18n/ru/README.md) versions.
+English is the canonical language. Every repository-owned Markdown document has Korean content.
 English detail pages are grouped by topic; translations mirror that structure under language folders.
 The conventional English README, contributing, security, and changelog files remain at the repository root.
 
@@ -338,9 +337,7 @@ docs/
 ├── releases/                 # Release procedure
 ├── assets/                   # Shared images
 └── i18n/
-    ├── ko/                   # Korean root docs, INDEX.md, mirrored topics
-    ├── ja/README.md          # Japanese project overview
-    └── ru/README.md          # Russian project overview
+    └── ko/                   # Korean root docs, INDEX.md, mirrored topics
 ```
 
 | Document                                                                | English                                                                    | 한국어                                                                               |

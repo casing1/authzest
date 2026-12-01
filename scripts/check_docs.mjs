@@ -4,12 +4,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const DEFAULT_ROOT = fileURLToPath(new URL("../", import.meta.url));
-const READMES = [
-  "README.md",
-  "docs/i18n/ko/README.md",
-  "docs/i18n/ja/README.md",
-  "docs/i18n/ru/README.md",
-];
+const READMES = ["README.md", "docs/i18n/ko/README.md"];
 const INDEXES = ["docs/README.md", "docs/i18n/ko/INDEX.md"];
 const EXCLUDED = new Set([
   "node_modules",
@@ -333,7 +328,7 @@ export function checkDocs(root = DEFAULT_ROOT, options = {}) {
   for (const translated of files.filter((file) =>
     file.startsWith("docs/i18n/"),
   )) {
-    if (!/^docs\/i18n\/(?:ko|ja|ru)\//.test(translated))
+    if (!/^docs\/i18n\/ko\//.test(translated))
       issues.push(`${translated}: translations must use a language directory`);
   }
   const englishReadme = documents.get("README.md");

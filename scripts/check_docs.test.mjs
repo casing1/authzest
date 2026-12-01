@@ -8,12 +8,7 @@ import { fileURLToPath } from "node:url";
 
 import { checkDocs, koreanCounterpart } from "./check_docs.mjs";
 
-const readmes = [
-  "README.md",
-  "docs/i18n/ko/README.md",
-  "docs/i18n/ja/README.md",
-  "docs/i18n/ru/README.md",
-];
+const readmes = ["README.md", "docs/i18n/ko/README.md"];
 const indexes = ["docs/README.md", "docs/i18n/ko/INDEX.md"];
 const guide = ["docs/GUIDE.md", "docs/i18n/ko/GUIDE.md"];
 const template = [
@@ -75,7 +70,7 @@ function runFixture(context, modify) {
 test("valid guides cover indexes, template mapping, images, Unicode anchors, and language pairs", (context) => {
   const report = runFixture(context);
   assert.deepEqual(report.issues, []);
-  assert.equal(report.counts.markdown, 10);
+  assert.equal(report.counts.markdown, 8);
   assert.equal(report.counts.pairs, 4);
   assert.equal(report.counts.images, 1);
   assert.equal(report.counts.fragments, 2);
@@ -181,14 +176,14 @@ test("missing files and heading fragments identify their source document", (cont
 
 test("translated fenced commands must match their source", (context) => {
   const report = runFixture(context, (sources) => {
-    sources[readmes[2]] = sources[readmes[2]].replace(
+    sources[readmes[1]] = sources[readmes[1]].replace(
       "authzest --help",
       "authzest --version",
     );
   });
   assert.ok(
     report.issues.includes(
-      `README command/structure parity differs: ${readmes[2]}`,
+      `README command/structure parity differs: ${readmes[1]}`,
     ),
   );
 });
@@ -232,7 +227,7 @@ test("shell blocks are parsed but never executed", (context) => {
   });
   const report = checkDocs(input.root, { files: input.files });
   assert.deepEqual(report.issues, []);
-  assert.equal(report.counts.bash + report.counts.bashSkipped, 6);
+  assert.equal(report.counts.bash + report.counts.bashSkipped, 4);
 });
 
 test("an invalid Bash example fails validation when Bash is installed", (context) => {
@@ -274,7 +269,7 @@ test("a symlink entrypoint actually checks documents and exits nonzero for failu
   const successful = invoke();
   assert.equal(successful.status, 0, successful.stderr);
   const report = JSON.parse(successful.stdout);
-  assert.equal(report.counts.markdown, 10);
+  assert.equal(report.counts.markdown, 8);
   assert.deepEqual(report.issues, []);
 
   fs.writeFileSync(

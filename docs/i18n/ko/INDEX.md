@@ -301,8 +301,7 @@ job 7/7개를 통과했습니다. Linux x64·macOS arm64·Windows x64 각각 선
 
 ## 문서와 지원 언어
 
-영어가 원본 언어입니다. 저장소가 직접 관리하는 모든 Markdown 문서는 한국어를 지원하고
-프로젝트 README에는 [일본어](../ja/README.md)와 [러시아어](../ru/README.md)도 있습니다.
+영어가 원본 언어입니다. 저장소가 직접 관리하는 모든 Markdown 문서는 한국어를 지원합니다.
 영어 상세 문서는 주제별로 묶고 번역은 언어 폴더 안에서 같은 구조를 사용합니다.
 관례적인 영어 README·기여 안내·보안 정책·변경 이력은 저장소 루트에 유지합니다.
 
@@ -315,9 +314,7 @@ docs/
 ├── releases/                 # Release procedure
 ├── assets/                   # Shared images
 └── i18n/
-    ├── ko/                   # Korean root docs, INDEX.md, mirrored topics
-    ├── ja/README.md          # Japanese project overview
-    └── ru/README.md          # Russian project overview
+    └── ko/                   # Korean root docs, INDEX.md, mirrored topics
 ```
 
 | 문서                                               | English                                                                          | 한국어                                                                       |

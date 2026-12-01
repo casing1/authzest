@@ -23,7 +23,7 @@ Windows를 포함해 POSIX 파일 reader를 요구하지 않습니다. 기존 Co
 
 ## 시연 실행
 
-소스 [개발 환경](../README.md#개발-환경)을 활성화한 상태에서 실행합니다.
+소스 [개발 환경](../README.md#개발과-검증)을 활성화한 상태에서 실행합니다.
 
 ```bash
 authzest review-demo --help
