@@ -29,6 +29,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   real run on 2026-12-01 with the notes example and `gpt-5.6-sol`: 5/5 before, 5/5 after, the
   original written and then restored ([#232](https://github.com/casing1/authzest/issues/232)).
   Guide links to README headings that no longer exist now point to the new ones.
+- The README has a platform support table
+  ([#234](https://github.com/casing1/authzest/issues/234)). `repo-fix` is verified on macOS with
+  Apple silicon and untested on arm64 Linux. It does not run on x86_64 hosts or Windows in 0.1.0,
+  because it needs a POSIX host and a `linux/arm64` Docker engine. The static scan runs everywhere.
+  The page also gained badges, section navigation, a highlights grid and a flow diagram.
 
 ### Removed
 
