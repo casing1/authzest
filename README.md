@@ -49,14 +49,14 @@ keeps a backup you can restore.
 <table>
   <tr>
     <td width="50%" valign="top">
-      <h3>🧪 Proof, not opinion</h3>
-      The verdict comes from cases you reviewed. The bug must reproduce before the repair, and every
-      case must match after it. The model's own explanation never decides.
+      <h3>🧪 Your cases decide</h3>
+      The bug must reproduce before the repair, and every case must match its expected answer after
+      it. Only the cases you reviewed count; the model's explanation plays no part in the verdict.
     </td>
     <td width="50%" valign="top">
       <h3>📦 Isolated runs</h3>
-      Before and after checks run the target in pinned containers with no network and read-only
-      files. Your expected answers never leave your machine.
+      Before and after checks run the target in pinned containers with the network off and files
+      read-only. Your expected answers never leave your machine.
     </td>
   </tr>
   <tr>
@@ -68,7 +68,7 @@ keeps a backup you can restore.
     <td width="50%" valign="top">
       <h3>↩️ Safe to undo</h3>
       The original is replaced atomically after an edit-conflict check, with a backup and a
-      recovery record. One command puts it back.
+      recovery record, and <code>authzest repo-restore</code> puts it back.
     </td>
   </tr>
 </table>
@@ -91,7 +91,8 @@ flowchart LR
 its one-time code:
 
 1. Share: Codex receives exactly the selected file and policy and returns an HTTP PoC request and a
-   one-file repair. Your expected answers never leave your machine.
+   one-file repair. AuthZest treats that output as untrusted data, and your expected answers never
+   leave your machine.
 2. Prove the bug: the original source runs in an isolated container (no network, read-only files)
    and every case is compared with your before answers. The designated regression must reproduce.
 3. Prove the fix: the repaired source runs the same way and must match every after answer, including
@@ -99,8 +100,6 @@ its one-time code:
 4. Write: the original file is replaced atomically with its permissions kept, after checking that
    nobody edited it in the meantime. A backup and recovery record are kept.
 5. Undo: `authzest repo-restore` puts the original back as long as the file still holds the repair.
-
-The model's output is treated as untrusted data.
 
 ## Demo
 
@@ -114,8 +113,8 @@ as `~`. A helper script typed each displayed code for the recording.
 ![Terminal excerpt of repo-fix: six typed codes, original-applied, then repo-restore reports restored](docs/assets/readme/repo-fix-terminal.png)
 
 The dashboard opens the saved result read-only. Before the repair, case `other` (`test-bob` reading
-note 1) gets 200, so the defect is reproduced; after it, `other` gets 403 and the other four cases
-still behave as before. The rebuilt diff adds the owner check. The model also reworded the module
+note 1) gets 200, which reproduces the defect. After it, `other` gets 403 and the other four cases
+behave as before. The rebuilt diff adds the owner check. The model also reworded the module
 docstring, which does not change behaviour.
 
 ![Dashboard diff of app.py adding a 403 response when the note owner differs from x-user](docs/assets/readme/dashboard-diff.png)
@@ -144,8 +143,8 @@ pinned runtime images are built for that platform only.
 | Windows                                | ❌ Not in 0.1.0               | Native Windows is refused by the file checks; WSL2 on x86_64 hits the image limit |
 
 The static scan runs anywhere Python 3.12 does: it is pure Python, and the release executables for
-Linux, macOS and Windows are built and smoke-tested in CI with `scan`. Supporting
-x86_64 hosts is on the [roadmap](#original-goal-and-roadmap).
+Linux, macOS and Windows are built and smoke-tested in CI with `scan`. x86_64 support for `repo-fix`
+is on the [roadmap](#original-goal-and-roadmap).
 
 ## Quick start
 
@@ -248,8 +247,8 @@ owner, a non-owner (the regression), an anonymous caller and normal use. The
 
 AuthZest set out to analyze general FastAPI projects for authorization flaws and patch them
 automatically. Running AI-written code safely and judging its fix against independent answers
-turned out to need most of the effort, so 0.1.0 delivers that pipeline completely for one class of
-defect instead of a broad, unverified claim. Next:
+turned out to need most of the effort, so 0.1.0 covers one class of defect and verifies every step
+of it.
 
 1. A route → dependency → handler → data-access graph across files, building on the existing scan.
 2. Multi-file proposals that choose their context from that graph.
