@@ -12,7 +12,7 @@
 [#73](https://github.com/casing1/authzest/issues/73) adds one maintained owner-only report-read policy
 and an independent regression matrix to the source checkout. It is a developer example, not a new
 AuthZest command or runtime mode. Use a checkout containing this change with the
-[development environment](../../README.md#development-setup) active. Published alpha.3 binaries do
+[development environment](../../README.md#development-and-verification) active. Published alpha.3 binaries do
 not install this example or its tests; scan report schema `1.2` is unchanged. Package versioning is
 tracked separately in the [release record](../releases/RELEASING.md).
 The issue records acceptance and policy-review status; this guide does not claim a new release.

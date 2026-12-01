@@ -11,7 +11,7 @@
 
 [#73](https://github.com/casing1/authzest/issues/73)은 소유자 전용 보고서 읽기 정책 하나와
 독립적인 회귀 행렬을 소스 checkout에 추가합니다. 개발자용 예제이지 새로운 AuthZest 명령이나
-런타임 모드가 아닙니다. 변경을 포함한 checkout에서 [개발 환경](../README.md#개발-환경)을
+런타임 모드가 아닙니다. 변경을 포함한 checkout에서 [개발 환경](../README.md#개발과-검증)을
 활성화하세요. 공개 alpha.3 바이너리는 예제나 테스트를 설치하지 않으며 scan report schema `1.2`는
 그대로입니다. 패키지 버전은 [릴리스 기록](../releases/RELEASING.md)에서 별도로 추적합니다.
 완료 조건과 정책 검토 상태는 이슈에서 기록하며

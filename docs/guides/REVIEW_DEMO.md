@@ -23,7 +23,7 @@ including on Windows. It does not change existing Codex, fixture application, ve
 
 ## Run the demonstration
 
-With the source [development environment](../../README.md#development-setup) active:
+With the source [development environment](../../README.md#development-and-verification) active:
 
 ```bash
 authzest review-demo --help

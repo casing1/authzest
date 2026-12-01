@@ -111,7 +111,7 @@ type의 의미는 다음과 같습니다.
 
 아래 명령은 복제한 저장소 루트에서 개발용 가상 환경을 활성화한 상태로 실행합니다.
 
-1. [README의 개발 환경 안내](README.md#개발-환경)에 따라 Python 3.12 가상 환경을 만들고
+1. [README의 개발 환경 안내](README.md#개발과-검증)에 따라 Python 3.12 가상 환경을 만들고
    활성화합니다.
 2. `python -m pip install -e '.[dev]'`로 Python 개발 의존성을 설치합니다.
 3. `npm --prefix frontend ci`를 실행해 저장소에 기록된 버전의 frontend 의존성을 설치합니다.
@@ -166,7 +166,6 @@ OS sandbox가 아니며 일반 사용자 기기의
 로그인 성공이 AI 스캔을 활성화하거나 소스 공유를 승인하지 않습니다. 별도의
 [소유 fixture Codex 명령](guides/CODEX_FIXTURE.md)은 opt-in·버전 고정 방식이며 한 소유 fixture의 실제 확인은 성공했지만
 일반 저장소 AI는 구현되지 않았습니다.
-[CLI 진단 안내](README.md#cli-진단)를 참고하세요.
 
 ## 변경 원칙
 

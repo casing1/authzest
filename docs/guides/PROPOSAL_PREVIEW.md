@@ -26,7 +26,7 @@ draft/not-run status, evaluate policy intent or grant approval or execution.
 
 ## Reproducible offline demo
 
-From the repository root, with the [development environment](../../README.md#development-setup) active,
+From the repository root, with the [development environment](../../README.md#development-and-verification) active,
 on a supported POSIX system:
 
 ```bash

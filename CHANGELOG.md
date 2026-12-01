@@ -25,8 +25,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   identity, the duplicate-key JSON hook, the LF-aware unified diff, the typed confirmation prompt,
   the Engine metadata observer shared by both runtimes and the App Server request guard. Results,
   error codes and messages are unchanged, and so are the image-pinned files.
+- The README now centres on `repo-fix` and shows a terminal excerpt and dashboard captures from a
+  real run on 2026-12-01 with the notes example and `gpt-5.6-sol`: 5/5 before, 5/5 after, the
+  original written and then restored ([#232](https://github.com/casing1/authzest/issues/232)).
+  Guide links to README headings that no longer exist now point to the new ones.
 
 ### Removed
+
+- The Japanese and Russian README translations
+  ([#232](https://github.com/casing1/authzest/issues/232)). The README is in English and Korean, and
+  the documentation check requires only those two.
 
 - Earlier-stage source modules that no CLI command reached, together with their tests
   ([#228](https://github.com/casing1/authzest/issues/228)): the S2–S4 external repository modules with `runtime/repository/`, the #80 and #81

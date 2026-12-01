@@ -1,111 +1,79 @@
 <p align="center">
-  <img src="../../assets/authzest-banner.png" alt="AuthZest — 소스 인식형 접근통제 테스트" width="100%">
+  <img src="../../assets/authzest-banner.png" alt="AuthZest, 소스 인식형 접근통제 테스트" width="100%">
 </p>
 
 <p align="center">
   <a href="../../../README.md">English</a> ·
-  <strong>한국어</strong> ·
-  <a href="../ja/README.md">日本語</a> ·
-  <a href="../ru/README.md">Русский</a>
+  <strong>한국어</strong>
 </p>
 
 # AuthZest
 
-AuthZest는 Python CLI와 로컬 웹 대시보드를 제공하는 FastAPI 접근통제 테스트 오픈소스 프로젝트입니다.
-다른 폴더의 자체 완결 FastAPI 파일 하나에 대해 `repo-fix`가 Codex에 GET 객체 소유권 결함의 HTTP PoC와
-수정을 요청합니다. 정확한 수정 전·후 소스를 격리 컨테이너에서 직접 검토한 사례와 대조하고, 두 검사가
-통과해야만 백업을 남긴 원본 파일 쓰기를 제안합니다. 정적 선언 스캔과 내장 owner-read 사례도 계속
-사용할 수 있습니다.
+AuthZest는 FastAPI에서 흔한 인가 버그를 찾아 고칩니다. 소유자를 확인하지 않아 다른 사용자의 객체를
+돌려주는 GET 엔드포인트입니다(OWASP API1, 객체 수준 인가 실패). Codex가 PoC 요청과 수정안을 쓰면,
+AuthZest는 격리된 컨테이너에서 버그가 실제로 있었는지, 수정이 정상 접근을 깨지 않고 버그를 고치는지를
+직접 검토한 기대 답과 비교해 증명합니다. 그 뒤에만 파일 변경을 제안하며, 되돌릴 수 있는 백업을
+남깁니다.
 
-**이 README는 0.1.0 소스의 지원 범위를 설명합니다.** 패키지 버전은 `0.1.0`이며 패키지 정보만으로
-공개 발행 여부를 판단할 수는 없습니다. 제공되는 태그·파일·체크섬은
-[GitHub Releases](https://github.com/casing1/authzest/releases)를 확인하세요. 앞서 2026-11-05 KST에 발행한
-[v0.1.0-alpha.4](https://github.com/casing1/authzest/releases/tag/v0.1.0-alpha.4)는 현재 GUI와 새 owner-read
-수정 코드 생성 흐름이 추가되기 전의 버전입니다.
-[0.1.0 안내](releases/0.1.0.md) · [최종 준비 상태](releases/0.1.0-READINESS.md) · [변경 이력](CHANGELOG.md)
+**AuthZest 0.1.0은 2026-11-26에 릴리스했습니다.**
+[릴리스와 다운로드](https://github.com/casing1/authzest/releases/tag/v0.1.0) ·
+[릴리스 노트](releases/0.1.0.md) · [변경 기록](CHANGELOG.md)
 
-**현재 상태 — 2026-11-25 KST.** 동봉한 시연 앱으로 실제 Codex 모델과 Docker Desktop을 사용해 외부
-흐름 전체를 실행했습니다. 모델 PoC가 검토한 결함을 재현했고(수정 전 사례 5/5), 수정안은 수정 후 사례
-5개와 모두 일치했으며, 백업과 함께 원본 파일에 적용되었습니다. 이후 사용자 편집이 생기자 `repo-restore`가
-복구를 거절했고, 편집을 되돌린 뒤에는 원본 바이트를 복구했습니다. 이어서 새로 설치한 wheel에서도 같은
-흐름이 다시 통과했습니다. 새 PoC와 수정안을 받았고, 수정 전·후 모두 5/5 일치한 뒤 원본에 적용했으며,
-설치본 `repo-restore`로 복구했습니다. 정식 발행은 남은 릴리스 점검 뒤로 보류합니다. [외부 수정 안내](guides/REPOSITORY_HTTP_FIX.md)
+## 0.1.0이 하는 일
 
-## 사용할 수 있는 기능
+`authzest repo-fix`는 다른 폴더의 독립 FastAPI 파일 하나, 직접 쓴 정책, 수정 전·후 기대 답을 적은 GET
+사례 4–8개를 받습니다. 그리고 아래 단계를 진행하는데, 단계마다 한 번만 쓰는 코드를 입력해야 넘어갑니다.
 
-| 기능               | 현재 소스의 동작                                                                                                                                                                                                                 |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 외부 파일 수정     | `repo-fix`: 선택한 파일과 정책을 공유해 GET PoC와 수정을 받고, 검토한 사례로 격리된 수정 전·후 검사를 실행한 뒤, 백업·충돌 거절·`repo-restore` 복구가 있는 원본 쓰기를 승인합니다.                                               |
-| 정적 소스 스캔     | 대상 앱을 import하거나 실행하지 않고 지원 범위의 FastAPI·라우터 선언, prefix와 의존성을 탐색합니다. 소스 위치, 진단과 부분 분석 상태를 확인합니다.                                                                               |
-| AI 제안            | 공유할 내장 소스와 정책을 정확히 미리 본 뒤, 기존 Codex 어댑터를 통해 새 방어적 테스트와 파일 하나의 가용성 규칙 수정을 요청합니다. 변경 없음과 불명도 정상적인 결과입니다.                                                      |
-| 검토형 복사본 작업 | 런타임·공유·복사·before·diff·적용·after·복구를 각각 검토하고 결정합니다. 검토한 네트워크 차단 Linux guest에서 생성 회귀 테스트와 관리 대상 대조 7개를 검사하며, 새 비공개 복사본에만 변경을 적용합니다.                          |
-| 로컬 GUI           | CLI와 같은 owner-read 엔진에 현재 확인 문구로 결정을 전달합니다. 생성 코드·diff·before/after·복구 상태를 확인하고 전체 JSON을 내려받습니다. 일반 실행은 정적 목록과 저장된 `repo-fix` 결과를 포함한 저장 결과 보기를 지원합니다. |
+1. 공유: Codex는 선택한 파일과 정책만 받아 HTTP PoC 요청과 한 파일 수정안을 돌려줍니다. 기대 답은
+   내 컴퓨터를 벗어나지 않습니다.
+2. 버그 증명: 원래 소스를 격리 컨테이너(네트워크 없음, 읽기 전용 파일)에서 실행하고 모든 사례를 수정 전
+   답과 비교합니다. 지정 회귀 사례가 재현돼야 합니다.
+3. 수정 증명: 수정한 소스를 같은 방식으로 실행해 모든 수정 후 답과 일치해야 합니다. 접근이 계속
+   허용돼야 하는 사례도 포함합니다.
+4. 원본 쓰기: 그사이 아무도 파일을 고치지 않았는지 확인한 뒤 권한을 유지한 채 원자적으로 교체합니다.
+   백업과 복구 기록을 남깁니다.
+5. 되돌리기: 파일이 수정본 그대로라면 `authzest repo-restore`로 원래대로 돌립니다.
 
-GUI의 활성 AI 흐름 대상은 **직접 관리하는 합성 시나리오 하나**이고, `repo-fix`는 아래의 좁은 외부 범위를
-다룹니다. 정적 스캔을 위해 선택한 저장소를 Codex에 자동 전송하거나 수정하지 않습니다. 일반 저장소 수정과
-임의 애플리케이션 실행은 지원 범위에 포함되지 않습니다. [작업 흐름 계약](development/GENERATED_REPAIR_CONTRACT.md)
+모델 출력은 신뢰하지 않는 데이터로 다룹니다. 판정은 모델의 설명이 아니라 직접 검토한 사례로 합니다.
 
-## 외부 FastAPI 파일 수정
+## 시연
 
-소스 checkout에서 검토한 runtime을 한 번 준비합니다(macOS arm64, Python 3.12, Docker Desktop). 고정된
-wheel 14개를 PyPI에서 받아 모든 바이트를 검증합니다. 그 뒤 대상 코드를 실행하지 않고 두 이미지를 빌드하며,
-`~/.authzest/runtime`에 비공개 프로필을 씁니다.
+아래 화면은 2026-12-01에 main 브랜치로 실행한 결과입니다. 노트 예제를 `gpt-5.6-sol` 모델과 macOS
+arm64의 Docker Desktop으로 돌렸습니다.
 
-```bash
-mkdir -p -m 700 ~/.authzest ~/.authzest/runtime
-.venv/bin/python -m scripts.repository_http_runtime_setup wheels --output ~/.authzest/runtime/wheels
-.venv/bin/python -m scripts.repository_http_runtime_setup build --wheelhouse ~/.authzest/runtime/wheels
-.venv/bin/python -m scripts.repository_http_runtime_setup profile
-```
+터미널은 단계마다 코드를 받은 뒤에 진행하고, 파일을 쓴 다음 요청하면 복구합니다. 아래 화면은 기록한
+출력에서 긴 JSON을 `…` 줄로 줄이고 홈 폴더를 `~`로 바꾼 발췌입니다. 녹화할 때는 보조 스크립트가 화면에
+나온 코드를 입력했습니다.
 
-시연 앱을 저장소 밖으로 복사하고 사례 5개를 검토한 뒤 흐름을 실행합니다.
+![repo-fix 터미널 발췌: 코드 여섯 개 입력, original-applied, 이어서 repo-restore가 restored를 보고](../../assets/readme/repo-fix-terminal.png)
 
-```bash
-cp -R examples/external_notes_app ~/authzest-demo-notes
-.venv/bin/authzest repo-fix ~/authzest-demo-notes --source app.py --policy policy.txt --model EXPLICIT_MODEL --cases examples/external_notes_app/cases.json --runtime-profile ~/.authzest/runtime/runtime.json
-```
+대시보드는 저장한 결과를 읽기 전용으로 엽니다. 수정 전에는 검토한 사례 다섯 개가 모두 수정 전 답과
+일치해 결함이 재현됐습니다. `other` 사례에서 `test-bob`이 노트 1을 읽으면 200을 받습니다. 수정 후에는
+다섯 개 모두 수정 후 답과 일치하고, `other`는 이제 403을 받습니다.
 
-ChatGPT로 로그인한 Codex CLI `0.153.0`과 그 로그인에서 보이는 모델 ID를 사용하세요. 효과마다 300초 동안 유효한 확인 코드를 따로 묻습니다.
-순서는 share, copy, run-before, apply-private, run-after, apply-original입니다. 따옴표 안 문구 전체를
-입력하고, Enter는 거절입니다. `original-applied`는 두 검사가 검토한 사례와 일치했고 파일에 적용되었다는
-뜻입니다. `before-not-reproduced`, `after-not-verified`, `poc-not-covered`, `original-conflict`는 원본을
-건드리지 않고 안전하게 멈춥니다. `--json`을 붙이면 대시보드 뷰어에서 열 수 있는 전체 결과를 저장합니다.
-파일이 적용한 수정과 정확히 같을 때 쓰기를 되돌립니다.
+![대시보드의 수정 전·후 검사, 둘 다 검토한 사례 5개 중 5개 일치](../../assets/readme/dashboard-cases.ko.png)
 
-```bash
-.venv/bin/authzest repo-restore ~/.authzest/recovery/original-YYYYMMDDTHHMMSSZ-xxxxxxxx
-```
+재구성한 diff에는 소유자 확인이 들어갑니다. 모델이 모듈 docstring 문구도 바꿨지만 동작은 달라지지
+않습니다.
 
-직접 만든 프로젝트에는 먼저 `--preview-only`로 `repo-fix`를 실행합니다. 출력된 `case_basis`를 검토한
-GET 사례 4–8개가 담긴 사례 파일에 옮겨 적습니다. [외부 수정 안내](guides/REPOSITORY_HTTP_FIX.md)
+![노트 소유자가 x-user와 다르면 403을 돌려주도록 app.py를 고친 대시보드 diff](../../assets/readme/dashboard-diff.ko.png)
 
-### 지원 범위와 한계
+실제 모델(`gpt-5.6-sol`), Docker Desktop, macOS arm64로 확인한 실행입니다.
 
-- 모듈 수준 `app`이 있는 평면 `.py` 앱 파일 하나(16KiB 이하)와 정책 파일(8KiB 이하).
-- 고정 이미지에 든 패키지(FastAPI, Starlette, Pydantic, Uvicorn과 그 의존성)만 사용합니다. 메모리 데이터만
-  쓰며 데이터베이스, 외부 서비스, 환경 설정, 시작 lifespan은 지원하지 않습니다.
-- GET 객체 소유권만 다룹니다. 경로는 쿼리 문자열 없는 상대 경로이고, 신원은 합성 `x-user`, `x-user-id`,
-  `x-role` 헤더입니다. `Authorization`/JWT, 쿠키, 실제 로그인은 검사하지 않습니다.
-- 응답은 4KiB 이하의 JSON이거나 빈 본문입니다. 기대 응답은 사용자가 작성합니다. 모델 PoC는 지정 회귀
-  요청과 같아야 합니다.
-- 일치한 사례는 유한한 관찰이며 일반적인 접근통제 보증이 아닙니다. 다중 파일 프로젝트, 다른 모듈의
-  router, 데이터베이스 기반 의존성, 다른 HTTP 메서드는 지원하지 않습니다.
+| 예제                                             | 결함                             | 수정 전(재현) | 수정 후 | 원본 쓰기와 복구 | 실행                                |
+| ------------------------------------------------ | -------------------------------- | ------------- | ------- | ---------------- | ----------------------------------- |
+| [노트 앱](../../../examples/external_notes_app)  | 로그인한 누구나 아무 노트나 읽음 | 5/5           | 5/5     | 쓰기 후 복구     | 2026-11-25(소스·설치본), 2026-12-01 |
+| [주문 앱](../../../examples/external_orders_app) | 고객 누구나 아무 주문이나 읽음   | 6/6           | 6/6     | 쓰기 후 복구     | 2026-11-27                          |
 
-### 원래 목표와 로드맵
+주문 앱은 일부러 다르게 만들었습니다. 사용자를 `Depends` 헬퍼로 받고, 지원팀은 모든 주문을 읽을 수
+있으며, 없는 주문은 계속 404여야 합니다. 수정안은 이 동작을 모두 지켜야 합니다.
 
-AuthZest의 원래 목표는 범용 FastAPI 프로젝트의 취약점을 분석하고 자동으로 패치하는 것입니다. 0.1.0은
-검증되지 않은 범용 주장 대신, 위의 좁은 범위를 처음부터 끝까지 검증한 형태로 제공합니다. 다음 단계는
-아래와 같습니다.
+## 빠른 시작
 
-1. 기존 스캔을 바탕으로 파일을 가로지르는 라우트 → 의존성 → 핸들러 → 데이터 접근 그래프.
-2. 그 그래프로 문맥을 고르는 다중 파일 제안.
-3. 실제 프로젝트를 위한 runtime 자동 구성: 의존성, 데이터베이스, 데이터 준비.
-4. JWT 테스트 신원 같은 인증 어댑터와 다른 HTTP 메서드.
+필요한 것: macOS arm64, Python 3.12, Node.js 22.13 이상(22.x) 또는 24, Docker Desktop, ChatGPT 계정으로
+로그인한 Codex CLI `0.153.0`.
 
-## 빠른 시작: 로컬 대시보드
-
-현재 대시보드에는 편집 가능한 소스 checkout을 사용합니다. 아래 명령은 Python 3.12와 Node.js
-22.x의 22.13 이상 또는 Node.js 24, npm을 갖춘 macOS·Linux 환경을 기준으로 합니다.
+소스 checkout에서 설치합니다.
 
 ```bash
 git clone https://github.com/casing1/authzest.git
@@ -114,160 +82,116 @@ python3.12 -m venv .venv
 .venv/bin/python -m pip install -e '.[ui]'
 npm --prefix frontend ci
 npm --prefix frontend run build
-.venv/bin/authzest scan examples/fastapi_inventory
+```
+
+격리 runtime은 한 번만 준비합니다. 고정 wheel 14개를 내려받아 모든 바이트를 확인하고, 대상 코드를 실행하지
+않고 컨테이너 이미지 두 개를 빌드한 뒤 비공개 프로필을 씁니다.
+
+```bash
+mkdir -p -m 700 ~/.authzest ~/.authzest/runtime
+.venv/bin/python -m scripts.repository_http_runtime_setup wheels --output ~/.authzest/runtime/wheels
+.venv/bin/python -m scripts.repository_http_runtime_setup build --wheelhouse ~/.authzest/runtime/wheels
+.venv/bin/python -m scripts.repository_http_runtime_setup profile
+```
+
+예제를 저장소 밖으로 복사하고 수정을 실행합니다. Codex 계정에 표시되는 모델 ID를 쓰세요.
+
+```bash
+cp -R examples/external_notes_app ~/authzest-demo-notes
+umask 077
+.venv/bin/authzest repo-fix ~/authzest-demo-notes --source app.py --policy policy.txt --model EXPLICIT_MODEL --cases examples/external_notes_app/cases.json --runtime-profile ~/.authzest/runtime/runtime.json --json > ~/authzest-demo-result.json
+```
+
+터미널이 share, copy, run-before, apply-private, run-after, apply-original 코드 여섯 개를 차례로 묻습니다.
+따옴표 안 문구 전체를 입력하고, Enter는 거절이며, 코드는 300초 뒤 만료됩니다. 나중에 쓰기를 되돌리려면:
+
+```bash
+.venv/bin/authzest repo-restore "$(.venv/bin/python -c "import json, pathlib; print(json.loads(pathlib.Path('~/authzest-demo-result.json').expanduser().read_text())['original']['record_path'])")"
+```
+
+저장한 결과는 대시보드를 띄우고 [http://127.0.0.1:8000](http://127.0.0.1:8000)에서 Workflow results를 골라
+`~/authzest-demo-result.json`을 열어 봅니다.
+
+```bash
 .venv/bin/authzest ui --workspace examples/fastapi_inventory
 ```
 
-[로컬 대시보드](http://127.0.0.1:8000)를 엽니다. 이 실행은 읽기 전용이며 예제의 Python 파일 4개와
-GET 등록 3개를 확인하거나 저장한 작업 흐름 JSON을 선택할 수 있습니다. 웹사이트 배포는 필요하지
-않습니다. `.venv`와 `frontend`가 있는 복제한 저장소 디렉터리에서 명령을 실행하세요.
-Ctrl-C로 서버를 종료합니다. 프런트엔드 소스를 변경했다면 다시 빌드합니다.
+단계마다 무엇을 보여 줄지는 [과제 시연 안내](guides/COURSE_DEMO.md)에 있습니다.
 
-## GUI에서 AI 보조 수정 실행
+## 결과 읽기
 
-이 모드에는 POSIX non-frozen 소스 설치, 기존 Codex ChatGPT 로그인, 검토한 owner-read Docker
-런타임 설정과 이미지가 필요합니다. 현재 어댑터에는 신뢰하는 Codex CLI 버전 `0.153.0`이 필요합니다.
-시작 전에
-[런타임 준비 안내](development/GENERATED_REPAIR_CONTRACT.md#승인형-복사본-흐름-실행)를 따릅니다.
-아래 설정 경로는 비공개 파일의 절대 경로로 바꿔야 하는 자리표시자입니다.
+| 상태                    | 뜻                                                           |
+| ----------------------- | ------------------------------------------------------------ |
+| `original-applied`      | 두 검사가 사례와 일치했고 원본에 수정이 들어갔습니다.        |
+| `original-declined`     | 두 검사는 일치했지만 원본은 그대로 두기로 했습니다.          |
+| `before-not-reproduced` | 원래 소스에서 회귀 사례가 말하는 결함이 나타나지 않았습니다. |
+| `after-not-verified`    | 수정이 검토한 사례 하나 이상을 깨거나 통과하지 못했습니다.   |
+| `poc-not-covered`       | 모델의 PoC가 지정 회귀 요청과 다릅니다.                      |
+| `original-conflict`     | 캡처 이후 파일이나 정책이 바뀌어 아무것도 쓰지 않았습니다.   |
 
-```bash
-.venv/bin/authzest ui --workspace examples/fastapi_inventory --ai-runtime-config /ABSOLUTE/PRIVATE/runtime.json
-```
+쓰기 전에 멈춘 상태는 모두 원본을 건드리지 않습니다. 쓰는 도중 실패하면 `original-recovery-required`와
+복구 명령을 알려 줍니다. `verified_fix: true`는 수정 후 검사가 검토한 사례와 일치했다는 뜻이며, 적지
+않은 요청에 대해서는 아무것도 말하지 않습니다.
 
-1. 터미널에 출력된 **비공개 AI 작업 공간 URL 전체**를 **새 브라우저 탭**에서 엽니다. 처음 여는
-   URL에는 `authzest-ai` fragment를 포함합니다. 화면은 이를 제거하고 접속 권한을 메모리에만
-   유지합니다. 새로고침한 뒤에는 전체 실행 URL로 다시 열고, 서버를 재시작하면 새 URL을 사용합니다.
-2. AI 수정 화면에서 필요하면 기존 로그인을 확인하고 접근 가능한 정확한 모델 식별자를 입력합니다.
-   실행을 준비하면 런타임 계획을 표시하며 공유를 승인하지는 않습니다.
-3. 각 현재 전체 계획을 검토하고 그 단계의 정확한 확인 문구를 입력합니다. 순서는 **runtime → share
-   → copy → before → diff → apply → after → restore**입니다. 결정은 각각 별도이며 1회용이고 만료됩니다.
-4. 생성 회귀 테스트, 소스 변경, 정확한 diff, 관찰값과 복구 상태를 확인합니다. 호스트 활동은 작업
-   단계 기록이며 실시간 Codex 토큰 스트림이나 원본 계정 로그가 아닙니다.
-5. 다른 실행을 시작하거나 서버를 닫기 전에 결과 JSON을 찾기 쉬운 비공개 폴더에 내려받습니다.
-   저장 위치는 브라우저의 다운로드 설정과 목록에서 확인합니다. 복구가 필요하면 기록된 복구 파일을
-   보존합니다. 완료·실패한 실행은 반복 세션 조회를 멈추고 새
-   활성 실행이 시작되면 갱신을 재개합니다.
+## 내 파일에 쓰기
 
-관리하는 사례에서 기대하는 비교 결과는 다음과 같습니다.
+먼저 `repo-fix`를 `--preview-only`로 실행합니다. 두 파일만 읽고 공유될 내용을 그대로 보여 주며, 사례
+파일에 복사해야 할 `case_basis`를 출력합니다. 그다음 소유자, 비소유자(지정 회귀), 익명 사용자, 정상
+사용을 다루는 사례 4–8개를 씁니다. 사례 형식은 [외부 수정 안내](guides/REPOSITORY_HTTP_FIX.md)에 있습니다.
 
-| 단계   | 소유자의 보관 노트 조회 | 생성 회귀 테스트 | 의도한 정책 일치 |
-| ------ | ----------------------- | ---------------- | ---------------- |
-| Before | HTTP 403, 잘못된 거절   | 단언 실패        | 6/7              |
-| After  | HTTP 200                | 통과             | 7/7              |
+## 범위와 한계
 
-이 표는 fixture의 의도한 시연을 설명하며 새 모델 응답의 결과를 보장하지 않습니다. 별도의 기대
-프로필 일치는 두 단계 모두 7/7일 수 있습니다. 복구와 정리도 함께 확인하세요. 앞선 테스트가
-통과했어도 복구 필요 상태가 해소되지는 않습니다. 적용 후 중단하면 비공개 복사본에 수정이 남을 수
-있으며 자동으로 복구하지 않습니다. 원본 checkout은 이 작업 흐름의 쓰기 범위 밖에 있습니다.
+- module 수준 `app`이 있는 평면 `.py` 앱 파일 하나(≤16 KiB)와 정책 파일(≤8 KiB).
+- 고정 이미지에 든 패키지(FastAPI, Starlette, Pydantic, Uvicorn과 그 의존성)만 쓰며 메모리 데이터만
+  다룹니다. 데이터베이스, 외부 서비스, 환경 설정, 시작 lifespan은 지원하지 않습니다.
+- GET 객체 소유권만 다루며 쿼리 문자열 없는 상대 경로와 합성 `x-user`, `x-user-id`, `x-role` 헤더를
+  씁니다. `Authorization`/JWT, 쿠키, 실제 로그인은 다루지 않습니다.
+- 응답은 4 KiB 이하의 JSON 또는 빈 본문입니다. 기대 답은 직접 쓰고, 모델의 PoC는 지정 회귀 요청과 같아야
+  합니다.
+- 사례 일치는 유한한 관찰입니다. 다중 파일 프로젝트, 다른 모듈의 router, 데이터베이스 기반 의존성, 다른
+  HTTP 메서드는 0.1.0에서 지원하지 않습니다.
+- 외부 수정은 소스 checkout이나 이를 빌드한 wheel에서 실행합니다. 릴리스 페이지의 독립 실행 파일은 정적
+  검사와 오프라인 미리보기만 지원합니다.
 
-활성 모드는 숫자 loopback `127.0.0.1`, 단일 프로세스, reload 없음으로 실행합니다. 일반 대시보드
-접속·저장 JSON·Vite 개발 프록시는 활성 권한을 부여하지 않습니다. workspace는 정적 스캔 루트만
-선택합니다. [GUI 안내](guides/RESULT_VIEWER.md) · [과제 시연](guides/COURSE_DEMO.md)
+## 그 밖의 기능
 
-## CLI 대안
+- 정적 검사: `authzest scan PATH`는 코드를 import하거나 실행하지 않고 FastAPI·router 라우트, prefix,
+  의존성을 텍스트나 JSON으로 보여 줍니다.
+- 대시보드: 정적 목록을 보고 저장 결과를 읽기 전용으로 엽니다.
+- owner-read 예제: 동봉한 보관 노트 시나리오를 단계별로 고치는 이전 흐름으로, CLI와 선택형 GUI 작업
+  공간에서 쓸 수 있습니다. [결과 화면 안내](guides/RESULT_VIEWER.md)를 보세요.
 
-CLI만 사용하려면 Python 3.12와 pipx를 설치한 뒤 소스 checkout에서 실행합니다.
+## 원래 목표와 로드맵
 
-```bash
-pipx install --python 3.12 .
-authzest --help
-authzest scan /path/to/fastapi-project
-authzest scan /path/to/fastapi-project --json
-authzest scan /path/to/fastapi-project --json --strict
-```
+AuthZest는 범용 FastAPI 프로젝트의 인가 결함을 분석하고 자동으로 패치하는 것을 목표로 시작했습니다.
+그런데 AI가 쓴 코드를 안전하게 실행하고 독립된 정답으로 수정 여부를 판단하는 데 대부분의 노력이
+들었습니다. 그래서 0.1.0은 넓지만 검증되지 않은 주장 대신, 한 가지 결함 유형에 대해 이 흐름을 끝까지
+완성했습니다. 다음 단계는 이렇습니다.
 
-예제 경로를 바꿉니다. 필요하면 `pipx ensurepath`를 실행하고 터미널을 다시 엽니다. 정적 스캔은
-Codex 없이 동작합니다. 부분 보고서를 반환하면 기본 종료 코드는 0입니다. 알려진 부분 분석은
-`--strict`에서 1을, 잘못된 입력은 2를 반환합니다. 이는 실행 상태이며 보안 판정이 아닙니다.
+1. 기존 정적 검사를 바탕으로 파일을 넘나드는 라우트 → 의존성 → 핸들러 → 데이터 접근 그래프.
+2. 그 그래프에서 문맥을 고르는 다중 파일 수정 제안.
+3. 실제 프로젝트의 runtime 자동 준비: 의존성, 데이터베이스, 데이터 시드.
+4. JWT 테스트 신원 같은 인증 어댑터와 다른 HTTP 메서드.
 
-빠른 시작에서 만든 편집 가능 `.venv` 환경을 사용하면 owner-read CLI에서 공유나 실행 없이 전체
-요청을 미리 볼 수 있습니다.
-
-```bash
-.venv/bin/authzest owner-read-suggest --model EXPLICIT_MODEL --file-workflow --runtime-config /ABSOLUTE/PRIVATE/runtime.json --preview-only
-```
-
-`EXPLICIT_MODEL`과 런타임 경로를 검토한 값으로 바꿉니다. 대화형 CLI 실행, 비공개 JSON 저장과
-기존 등록 템플릿 도구는 [과제 안내](guides/COURSE_DEMO.md)와 [명령 안내](INDEX.md)를 참고하세요.
-
-## 설치 범위
-
-| 설치 경로                                   | 지원 용도                                                                                                                                |
-| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| 편집 가능 소스 + UI extra + 프런트엔드 빌드 | 현재 대시보드, 검토한 런타임을 갖춘 지원 POSIX 시스템의 활성 owner-read GUI·CLI.                                                         |
-| 일반 wheel 또는 소스에서 설치한 pipx CLI    | CLI 명령. 빌드한 대시보드 자산은 포함하지 않으므로 GUI는 편집 가능 checkout 경로를 사용합니다.                                           |
-| 태그별 독립 실행 파일                       | 실험적 정적 스캔·오프라인 미리보기. 대시보드 제공 여부는 선택한 태그의 안내를 확인하세요. 활성 owner-read GUI·CLI에는 소스가 필요합니다. |
-
-공개 파일과 체크섬은 [GitHub Releases](https://github.com/casing1/authzest/releases)를 확인하세요.
-실행 파일에는 서명과 notarization이 적용되지 않았습니다. 현재 소스의 네이티브 빌드와 기록된 플랫폼
-검사는 [릴리스 안내](releases/RELEASING.md)에 정리돼 있으며 과거 검사가 이후 후보를 인증하지는
-않습니다. PyPI·npm 발행은 현재 릴리스 절차에 포함되지 않습니다.
-
-## CLI 진단
-
-```bash
-authzest --version
-authzest doctor
-authzest doctor --json
-```
-
-진단 명령은 Python과 PATH에 있는 Codex의 버전·로그인 상태를 확인합니다. 모델 요청을 시작하지
-않습니다. 로그인만으로 소스 공유나 파일 단계 결정 권한이 생기지 않습니다. Codex가 없어도 정적
-스캔은 사용할 수 있습니다.
-
-## 개발 환경
-
-저장소 루트에서 개발 환경을 만듭니다.
+## 개발과 검증
 
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e '.[dev]'
-```
-
-Windows PowerShell에서 플랫폼에 독립적인 CLI를 개발할 때는 `py -3.12 -m venv .venv`와
-`.venv\Scripts\Activate.ps1`을 사용합니다. 활성 owner-read 실행과 작업 GUI는 POSIX 소스에서만
-지원합니다.
-
-## 검증
-
-개발 환경을 활성화한 상태에서 실행합니다.
-
-```bash
 python -m pytest
 ruff check .
-ruff format --check .
 npm --prefix frontend ci
 npm --prefix frontend test
-npm --prefix frontend run lint
-npm --prefix frontend run format:check
-npm --prefix frontend run build
-node --test scripts/check_docs.test.mjs
 node scripts/check_docs.mjs
-node scripts/format.mjs markdown --check
 ```
 
-문서 검사는 예제를 실행하지 않고 링크, 번역 간 명령 일치와 셸 문법을 확인합니다.
-[검증을 거치는 포맷 명령](development/FORMATTING.md)을 사용하세요. 개발 도구 권고와 후보별 판단은
-[#89](https://github.com/casing1/authzest/issues/89)·[#171](https://github.com/casing1/authzest/issues/171)에서
-계속 추적합니다. 편집기·API에서 직접 포맷하는 경우는 이 wrapper의 범위 밖에 있습니다.
+CI는 pull request마다 Python 테스트, 프런트엔드 검사, CodeQL을 실행합니다. [기여 안내](CONTRIBUTING.md)와
+[문서 색인](INDEX.md)을 참고하세요.
 
-## 구조와 추가 안내
+## 보안, 참고 자료, 라이선스
 
-Python core, parser/analyzer, Codex 어댑터, runner와 표시 계층을 분리합니다. Typer CLI와
-FastAPI·React UI는 같은 핵심 작업 흐름을 사용하며 UI 변경이 새 실행·소스 공유 권한을 부여하지
-않습니다.
-
-- [문서 목차](INDEX.md): 명령 계약, 설치와 참조 API.
-- [개발 계획](development/DEVELOPMENT_PLAN.md): 현재 범위와 과거 개발 기록.
-- [과제 시연](guides/COURSE_DEMO.md): GUI·CLI·저장 결과 발표.
-- [기여 안내](CONTRIBUTING.md): 의미 있는 커밋, 테스트, 라벨과 브랜치 규칙.
-- [보안 정책](SECURITY.md): 제보와 지원 검토 범위.
-- [MIT 라이선스](../../../LICENSE)와 [참고 자료·서드파티 소프트웨어](reference/THIRD_PARTY.md): 복사한 코드는
-  없으며, 의존성과 함께 배포되는 runtime 구성 요소는 각자의 라이선스를 따릅니다.
-
-정적 선언, 제공한 정책과 유한 테스트 결과는 서로 다른 근거입니다. 진단과 불명·미실행·거절·실패
-상태를 표시합니다. AuthZest가 일반적인 접근통제 안전성, 운영 환경의 격리나 측정된 모델 성능 우위를
-입증하지는 않습니다. 독립 비교는 [#84](https://github.com/casing1/authzest/issues/84), 과제용 정식판
-전달은 [#150](https://github.com/casing1/authzest/issues/150)에서 추적합니다.
+- [보안 정책](SECURITY.md): `repo-fix`의 보안 경계를 포함합니다.
+- [참고 자료·서드파티 소프트웨어](reference/THIRD_PARTY.md): 복사한 코드는 없으며 의존성과 함께 배포되는
+  runtime 구성 요소는 각자의 라이선스를 따릅니다.
+- [MIT 라이선스](../../../LICENSE).
