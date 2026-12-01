@@ -236,7 +236,7 @@ contracts.
 The Python package has about 40,000 lines in `src/`. Its only required runtime dependency is Typer;
 the parser uses nothing outside the standard library.
 
-### Static analysis: the parser
+### The parser
 
 The parser reads source with Python's standard `ast` module. It never imports or runs the scanned
 code. The [parser reference](docs/reference/PARSER_SCOPE.md) lists every supported form; in short:
@@ -268,7 +268,7 @@ sent to the model.
 - The case file's `basis` repeats the hashes of the exact source and policy bytes. Editing either file
   changes the hashes, and the old case file is then refused.
 
-### Proposal: the model contract
+### The model contract
 
 AuthZest talks to Codex through the App Server protocol, JSON-RPC over stdio
 (`codex app-server --listen stdio://`), with Codex CLI pinned to `0.153.0`.
@@ -287,7 +287,7 @@ AuthZest talks to Codex through the App Server protocol, JSON-RPC over stdio
   - The PoC is data: one `GET`, a literal relative path, and at most three headers chosen from
     `x-user`, `x-user-id` and `x-role`, each value starting with `test-`.
 
-### Verification: isolated A/B containers
+### Isolated A/B checks
 
 Each check runs on a fresh private copy, never on your original file. Two containers take part:
 

@@ -229,7 +229,7 @@ umask 077
 `src/`의 Python 코드는 4만 줄쯤입니다. 실행에 꼭 필요한 의존성은 Typer 하나이고 파서는 표준 라이브러리만
 씁니다.
 
-### 정적 분석: 파서
+### 파서
 
 파서는 Python 표준 `ast` 모듈로 소스를 읽습니다. 검사 대상 코드는 import하지도 실행하지도 않습니다. 지원하는
 형태는 [파서 참조 문서](reference/PARSER_SCOPE.md)에 모두 있습니다.
@@ -259,7 +259,7 @@ umask 077
 - 사례 파일의 `basis`에는 소스와 정책 바이트의 해시가 들어갑니다. 둘 중 하나라도 고치면 해시가 달라져 예전
   사례 파일은 거부됩니다.
 
-### 제안: 모델과의 계약
+### 모델과의 계약
 
 AuthZest는 Codex App Server 프로토콜, 곧 stdio 위의 JSON-RPC(`codex app-server --listen stdio://`)로 Codex와
 통신하며 Codex CLI는 `0.153.0`으로 고정합니다.
@@ -277,7 +277,7 @@ AuthZest는 Codex App Server 프로토콜, 곧 stdio 위의 JSON-RPC(`codex app-
   - PoC는 데이터입니다. `GET` 하나, 리터럴 상대 경로, `x-user`·`x-user-id`·`x-role` 중에서 고른 헤더 세 개
     이하로 이뤄지고 헤더 값은 `test-`로 시작해야 합니다.
 
-### 검증: 격리된 A/B 컨테이너
+### 격리된 A/B 검사
 
 검사는 매번 새로 만든 비공개 사본에서 하며 원본 파일은 건드리지 않습니다. 컨테이너 두 개가 참여합니다.
 
