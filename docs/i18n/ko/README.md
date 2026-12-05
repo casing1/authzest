@@ -54,16 +54,19 @@ AuthZest는 격리된 컨테이너에서 버그가 실제로 있었는지, 수�
 5. [기술 스택](#기술-스택)
 6. [프로젝트 구조](#프로젝트-구조)
 7. [지원 플랫폼](#지원-플랫폼)
-8. [빠른 시작](#빠른-시작)
-9. [결과 읽기](#결과-읽기)
-10. [내 파일에 쓰기](#내-파일에-쓰기)
-11. [기술 설계](#기술-설계)
-12. [범위와 한계](#범위와-한계)
-13. [그 밖의 기능](#그-밖의-기능)
-14. [원래 목표와 로드맵](#원래-목표와-로드맵)
-15. [개발과 검증](#개발과-검증)
-16. [사용한 오픈소스](#사용한-오픈소스)
-17. [보안, 참고 자료, 라이선스](#보안-참고-자료-라이선스)
+8. [Codex와 Docker 없이 확인하기](#codex와-docker-없이-확인하기)
+9. [빠른 시작](#빠른-시작)
+10. [결과 읽기](#결과-읽기)
+11. [내 파일에 쓰기](#내-파일에-쓰기)
+12. [기술 설계](#기술-설계)
+13. [범위와 한계](#범위와-한계)
+14. [그 밖의 기능](#그-밖의-기능)
+15. [원래 목표와 로드맵](#원래-목표와-로드맵)
+16. [개발과 검증](#개발과-검증)
+17. [사용한 오픈소스](#사용한-오픈소스)
+18. [참고 자료](#참고-자료)
+19. [라이선스](#라이선스)
+20. [보안](#보안)
 
 ## 왜 AuthZest인가
 
@@ -219,6 +222,28 @@ authzest/
 정적 검사는 Python 3.12가 도는 곳이면 어디서나 씁니다. 순수 Python이며 Linux·macOS·Windows용 릴리스
 실행 파일은 CI에서 빌드한 뒤 `scan`으로 스모크 테스트합니다. x86_64 지원은
 [로드맵](#원래-목표와-로드맵)에 있습니다.
+
+## Codex와 Docker 없이 확인하기
+
+모델 호출, 컨테이너, 로그인 없이 몇 분 안에 AuthZest가 동작하는지 확인하는 명령입니다. 정적 검사는 모든
+OS에서 돌며 미리보기와 테스트에는 macOS나 Linux가 필요합니다.
+
+```bash
+git clone https://github.com/casing1/authzest.git
+cd authzest
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -e '.[dev]'
+.venv/bin/authzest scan examples/fastapi_inventory
+.venv/bin/authzest repo-fix examples/external_notes_app --source app.py --policy policy.txt --model EXPLICIT_MODEL --preview-only
+.venv/bin/python -m pytest tests/test_repository_http_*.py
+```
+
+- `scan`은 예제의 GET 라우트 3개를 파일, 줄 번호, 등록 ID와 함께 보여 줍니다.
+- `--preview-only`는 Codex에 보낼 내용과 사례 파일에 들어가야 할 해시를 그대로 출력합니다. 아무것도
+  보내거나 쓰지 않습니다.
+- 테스트는 `repo-fix` 경로 전체를 다룹니다. 1,583개이고 1분 안에 끝납니다.
+
+Windows에서는 [릴리스 페이지](https://github.com/casing1/authzest/releases/latest)에서 실행 파일을 받아 `scan PATH`로 실행합니다.
 
 ## 빠른 시작
 
@@ -470,9 +495,27 @@ AuthZest는 다른 프로젝트의 코드를 복사하지 않았습니다. 아�
 
 전체 패키지와 라이선스, 쓰이는 곳은 [서드파티 목록](reference/THIRD_PARTY.md)에 있습니다.
 
-## 보안, 참고 자료, 라이선스
+## 참고 자료
 
-- [보안 정책](SECURITY.md): `repo-fix`의 보안 경계를 포함합니다.
-- [참고 자료·서드파티 소프트웨어](reference/THIRD_PARTY.md): 복사한 코드는 없으며 의존성과 함께 배포되는
-  runtime 구성 요소는 각자의 라이선스를 따릅니다.
-- [MIT 라이선스](../../../LICENSE).
+- OWASP API Security Top 10 2023의 [API1: Broken Object Level Authorization](https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/):
+  `repo-fix`가 다루는 결함 유형.
+- MITRE [CWE-639: Authorization Bypass Through User-Controlled Key](https://cwe.mitre.org/data/definitions/639.html).
+- 라우트, 의존성, 헤더 처리는 [FastAPI 문서](https://fastapi.tiangolo.com/)를 참고했습니다.
+- 파서는 Python [`ast` 모듈 문서](https://docs.python.org/3.12/library/ast.html)를 참고했습니다.
+- 컨테이너 격리, 네트워크, 이미지 빌드는 [Docker 문서](https://docs.docker.com/)를 참고했습니다.
+- 릴리스 기록은 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)와
+  [Semantic Versioning](https://semver.org/spec/v2.0.0.html)을 따릅니다.
+
+이 저장소의 코드는 모두 AuthZest를 위해 작성했으며 다른 프로젝트의 코드를 복사하지 않았습니다. 의존하는
+오픈소스 패키지는 [사용한 오픈소스](#사용한-오픈소스)와 [서드파티 목록](reference/THIRD_PARTY.md)에 모두
+있습니다.
+
+## 라이선스
+
+AuthZest는 [MIT 라이선스](../../../LICENSE)로 배포합니다(Copyright (c) 2026 AuthZest contributors). 의존성과
+함께 배포되는 runtime 구성 요소는 각자의 라이선스를 따르며 [사용한 오픈소스](#사용한-오픈소스)에
+정리했습니다.
+
+## 보안
+
+문제를 신고하는 방법과 `repo-fix`의 보안 경계는 [보안 정책](SECURITY.md)에 있습니다.
