@@ -528,6 +528,12 @@ All code in this repository was written for AuthZest; no code was copied from ot
 open-source packages it depends on are listed in [Open source used](#open-source-used) and, in full,
 in the [third-party list](docs/reference/THIRD_PARTY.md).
 
+AI coding assistants helped write this project. OpenAI Codex was used until 2026-11-25 and
+Anthropic's Claude Code after that; GitHub Copilot added one empty planning commit and one CodeQL
+Autofix suggestion. Apart from the initial scaffold, every change reached `main` through a pull
+request with the required CI checks, and commits written with Claude Code carry a `Co-Authored-By`
+line. These tools are separate from the Codex model that `repo-fix` calls at run time.
+
 ## License
 
 AuthZest is released under the [MIT License](LICENSE), Copyright (c) 2026 AuthZest contributors.

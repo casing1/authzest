@@ -510,6 +510,12 @@ AuthZest는 다른 프로젝트의 코드를 복사하지 않았습니다. 아�
 오픈소스 패키지는 [사용한 오픈소스](#사용한-오픈소스)와 [서드파티 목록](reference/THIRD_PARTY.md)에 모두
 있습니다.
 
+이 프로젝트는 AI 코딩 도구의 도움을 받아 작성했습니다. 2026-11-25까지는 OpenAI Codex를, 그 뒤로는
+Anthropic의 Claude Code를 썼습니다. GitHub Copilot은 빈 계획 커밋 하나와 CodeQL Autofix 제안 하나를
+남겼습니다. 처음 프로젝트를 만든 커밋을 빼면 모든 변경은 필수 CI 검사를 거친 pull request로 `main`에
+들어갔습니다. Claude Code로 작성한 커밋에는 `Co-Authored-By` 줄이 있습니다. 이 도구들은 `repo-fix`가
+실행 중에 호출하는 Codex 모델과는 별개입니다.
+
 ## 라이선스
 
 AuthZest는 [MIT 라이선스](../../../LICENSE)로 배포합니다(Copyright (c) 2026 AuthZest contributors). 의존성과
