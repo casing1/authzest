@@ -34,6 +34,7 @@ HTTP 처리·미실행 pin 생성 계획을 제공합니다. 비활성 소유 �
 endpoint bootstrap은 어떤 CLI 명령에서도 쓰이지 않았습니다. `repo-fix`와 `codex-owner-repair`는 이를
 대신하는 모듈을 씁니다. 해당 문서는 제거 안내를 붙여 설계 기록으로 남겨 둡니다.
 
+현재 릴리스는 기능 변경이 없는 패치 릴리스 [0.1.1](releases/0.1.1.md)입니다.
 이전 [0.1.0 준비 상태](releases/0.1.0-READINESS.md)와 [릴리스 노트](releases/0.1.0.md)는
 각각 기록된 범위와 미결 결정을 보존합니다. 발행이나 외부 프로젝트 종단간 수용을 입증하지 않습니다.
 
@@ -381,6 +382,7 @@ docs/
 | 기여와 커밋 규칙                                   | [Contributing](../../../CONTRIBUTING.md)                                         | [기여 안내](CONTRIBUTING.md)                                                 |
 | 필수 검사와 브랜치 보호                            | [Branch rules](../../development/BRANCH_RULES.md)                                | [브랜치 규칙](development/BRANCH_RULES.md)                                   |
 | guard를 적용한 저장소 포맷                         | [Formatting](../../development/FORMATTING.md)                                    | [포맷 검사](development/FORMATTING.md)                                       |
+| 0.1.1 패치 릴리스: 변경 사항과 확인한 실행         | [0.1.1 notes](../../releases/0.1.1.md)                                           | [0.1.1 노트](releases/0.1.1.md)                                              |
 | 0.1.0 지원 제품과 설치 경로                        | [0.1.0 notes](../../releases/0.1.0.md)                                           | [0.1.0 노트](releases/0.1.0.md)                                              |
 | 정확한 소스 사전검증과 미결 관리자 판단            | [0.1.0 readiness](../../releases/0.1.0-READINESS.md)                             | [0.1.0 준비 상태](releases/0.1.0-READINESS.md)                               |
 | 버전·바이너리·릴리스 검사                          | [Releasing](../../releases/RELEASING.md)                                         | [릴리스 가이드](releases/RELEASING.md)                                       |

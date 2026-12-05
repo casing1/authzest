@@ -37,6 +37,7 @@ file-session, S3 test-interface or external runtime foundation modules, the owne
 `repo-fix` and `codex-owner-repair` use their successors. Their pages stay as design records with a
 removal note.
 
+The current release is [0.1.1](releases/0.1.1.md), a patch release with no feature changes.
 The earlier [0.1.0 readiness snapshot](releases/0.1.0-READINESS.md) and
 [release notes](releases/0.1.0.md) retain their recorded scope and pending decisions.
 They do not establish publication or external-project end-to-end acceptance.
@@ -404,6 +405,7 @@ docs/
 | Contributions and commit conventions                                    | [Contributing](../CONTRIBUTING.md)                                         | [기여 안내](i18n/ko/CONTRIBUTING.md)                                                 |
 | Required checks and branch protection                                   | [Branch rules](development/BRANCH_RULES.md)                                | [브랜치 규칙](i18n/ko/development/BRANCH_RULES.md)                                   |
 | Guarded repository formatting                                           | [Formatting](development/FORMATTING.md)                                    | [포맷 검사](i18n/ko/development/FORMATTING.md)                                       |
+| 0.1.1 patch release: changes and verified run                           | [0.1.1 notes](releases/0.1.1.md)                                           | [0.1.1 노트](i18n/ko/releases/0.1.1.md)                                              |
 | 0.1.0 supported product and installation routes                         | [0.1.0 notes](releases/0.1.0.md)                                           | [0.1.0 노트](i18n/ko/releases/0.1.0.md)                                              |
 | Exact-source preflight and pending maintainer decisions                 | [0.1.0 readiness](releases/0.1.0-READINESS.md)                             | [0.1.0 준비 상태](i18n/ko/releases/0.1.0-READINESS.md)                               |
 | Versions, binaries, and release checks                                  | [Releasing](releases/RELEASING.md)                                         | [릴리스 가이드](i18n/ko/releases/RELEASING.md)                                       |

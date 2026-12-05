@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/casing1/authzest/actions/workflows/ci.yml"><img src="https://github.com/casing1/authzest/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
-  <a href="https://github.com/casing1/authzest/releases/tag/v0.1.0"><img src="https://img.shields.io/github/v/release/casing1/authzest?label=release&color=2ea44f" alt="Release"></a>
+  <a href="https://github.com/casing1/authzest/releases/latest"><img src="https://img.shields.io/github/v/release/casing1/authzest?label=release&color=2ea44f" alt="Release"></a>
   <img src="https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white" alt="Python 3.12">
   <img src="https://img.shields.io/badge/target-FastAPI-009688?logo=fastapi&logoColor=white" alt="Target: FastAPI">
   <img src="https://img.shields.io/badge/OWASP-API1%3A2023%20BOLA-E34F26" alt="OWASP API1:2023, broken object level authorization">
@@ -41,9 +41,9 @@ keeps a backup you can restore.
 
 <p align="center"><sub>A real run on 2026-12-01: the defect reproduces before the repair, and every reviewed case matches after it.</sub></p>
 
-**AuthZest 0.1.0 was released on 2026-11-26.**
-[Release and downloads](https://github.com/casing1/authzest/releases/tag/v0.1.0) ·
-[Release notes](docs/releases/0.1.0.md) · [Changelog](CHANGELOG.md)
+**AuthZest 0.1.1 was released on 2026-12-05.**
+[Release and downloads](https://github.com/casing1/authzest/releases/tag/v0.1.1) ·
+[Release notes](docs/releases/0.1.1.md) · [Changelog](CHANGELOG.md)
 
 ## Highlights
 
@@ -136,8 +136,8 @@ pinned runtime images are built for that platform only.
 | -------------------------------------- | ----------------------------- | --------------------------------------------------------------------------------- |
 | macOS on Apple silicon, Docker Desktop | ✅ Verified                   | Four real runs on the two examples                                                |
 | Linux on arm64, Docker Engine          | ⚠️ Untested                   | Meets both requirements above; not run yet                                        |
-| Intel or AMD (x86_64) Linux and macOS  | ❌ Not in 0.1.0               | The engine reports x86_64, and only `linux/arm64` images are pinned               |
-| Windows                                | ❌ Not in 0.1.0               | Native Windows is refused by the file checks; WSL2 on x86_64 hits the image limit |
+| Intel or AMD (x86_64) Linux and macOS  | ❌ Not in 0.1.1               | The engine reports x86_64, and only `linux/arm64` images are pinned               |
+| Windows                                | ❌ Not in 0.1.1               | Native Windows is refused by the file checks; WSL2 on x86_64 hits the image limit |
 
 The static scan runs anywhere Python 3.12 does: it is pure Python, and the release executables for
 Linux, macOS and Windows are built and smoke-tested in CI with `scan`. x86_64 support for `repo-fix`
@@ -219,7 +219,7 @@ owner, a non-owner (the regression), an anonymous caller and normal use. The
 
 ## Technical design
 
-This section describes how 0.1.0 is built. The [reference documents](docs/README.md) give the full
+This section describes how 0.1.1 is built. The [reference documents](docs/README.md) give the full
 contracts.
 
 ### Architecture
@@ -355,7 +355,7 @@ code expires after 300 seconds.
 - JSON or empty responses up to 4 KiB. You write the expected answers, and the model's PoC must
   equal your designated regression request.
 - Matching cases are finite observations. Multi-file projects, routers in other modules,
-  database-backed dependencies and other HTTP methods are not supported in 0.1.0.
+  database-backed dependencies and other HTTP methods are not supported in 0.1.1.
 - External repair runs from the source checkout or a wheel built from it. The standalone executables
   on the release page cover static scanning and offline previews only.
 
@@ -372,7 +372,7 @@ code expires after 300 seconds.
 
 AuthZest set out to analyze general FastAPI projects for authorization flaws and patch them
 automatically. Running AI-written code safely and judging its fix against independent answers
-turned out to need most of the effort, so 0.1.0 covers one class of defect and verifies every step
+turned out to need most of the effort, so 0.1 covers one class of defect and verifies every step
 of it.
 
 1. A route → dependency → handler → data-access graph across files, building on the existing scan.

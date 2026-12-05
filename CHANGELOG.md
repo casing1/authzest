@@ -14,6 +14,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-05
+
+Patch release of the current `main` for the course submission
+([#239](https://github.com/casing1/authzest/issues/239)). There are no feature or contract changes:
+`repo-fix`, `repo-restore`, `scan` and the dashboard behave as in 0.1.0. See the
+[release notes](docs/releases/0.1.1.md).
+
 ### Changed
 
 - The HTTP file session and the generated-repair session no longer rebuild every request,
@@ -31,7 +38,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   Guide links to README headings that no longer exist now point to the new ones.
 - The README has a platform support table
   ([#234](https://github.com/casing1/authzest/issues/234)). `repo-fix` is verified on macOS with
-  Apple silicon and untested on arm64 Linux. It does not run on x86_64 hosts or Windows in 0.1.0,
+  Apple silicon and untested on arm64 Linux. It does not run on x86_64 hosts or Windows in this release,
   because it needs a POSIX host and a `linux/arm64` Docker engine. The static scan runs everywhere.
   The page also gained badges, section navigation, a highlights grid and a flow diagram.
 - The README has a technical design section ([#237](https://github.com/casing1/authzest/issues/237)).
@@ -44,7 +51,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - The Japanese and Russian README translations
   ([#232](https://github.com/casing1/authzest/issues/232)). The README is in English and Korean, and
   the documentation check requires only those two.
-
 - Earlier-stage source modules that no CLI command reached, together with their tests
   ([#228](https://github.com/casing1/authzest/issues/228)): the S2–S4 external repository modules with `runtime/repository/`, the #80 and #81
   owned-policy checks with the owner case plan, and the generated-repair lifecycle model and
@@ -975,6 +981,7 @@ These improvements are included in alpha.2, not the alpha.1 binaries.
 - Removed caller-controlled filesystem paths from the HTTP API contract.
 
 [Unreleased]: https://github.com/casing1/authzest/commits/main/
+[0.1.1]: https://github.com/casing1/authzest/releases/tag/v0.1.1
 [0.1.0]: https://github.com/casing1/authzest/issues/150
 [0.1.0-alpha.4]: https://github.com/casing1/authzest/releases/tag/v0.1.0-alpha.4
 [0.1.0-alpha.3]: https://github.com/casing1/authzest/releases/tag/v0.1.0-alpha.3

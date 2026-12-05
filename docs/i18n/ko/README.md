@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/casing1/authzest/actions/workflows/ci.yml"><img src="https://github.com/casing1/authzest/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
-  <a href="https://github.com/casing1/authzest/releases/tag/v0.1.0"><img src="https://img.shields.io/github/v/release/casing1/authzest?label=release&color=2ea44f" alt="릴리스"></a>
+  <a href="https://github.com/casing1/authzest/releases/latest"><img src="https://img.shields.io/github/v/release/casing1/authzest?label=release&color=2ea44f" alt="릴리스"></a>
   <img src="https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white" alt="Python 3.12">
   <img src="https://img.shields.io/badge/target-FastAPI-009688?logo=fastapi&logoColor=white" alt="대상: FastAPI">
   <img src="https://img.shields.io/badge/OWASP-API1%3A2023%20BOLA-E34F26" alt="OWASP API1:2023, 객체 수준 인가 실패">
@@ -40,9 +40,9 @@ AuthZest는 격리된 컨테이너에서 버그가 실제로 있었는지, 수�
 
 <p align="center"><sub>2026-12-01 실제 실행 화면입니다. 수정 전에는 결함이 재현되고 수정 후에는 검토한 사례가 모두 일치합니다.</sub></p>
 
-**AuthZest 0.1.0은 2026-11-26에 릴리스했습니다.**
-[릴리스와 다운로드](https://github.com/casing1/authzest/releases/tag/v0.1.0) ·
-[릴리스 노트](releases/0.1.0.md) · [변경 기록](CHANGELOG.md)
+**AuthZest 0.1.1은 2026-12-05에 릴리스했습니다.**
+[릴리스와 다운로드](https://github.com/casing1/authzest/releases/tag/v0.1.1) ·
+[릴리스 노트](releases/0.1.1.md) · [변경 기록](CHANGELOG.md)
 
 ## 핵심 기능
 
@@ -131,8 +131,8 @@ diff에는 소유자 확인이 들어갑니다. 모델이 모듈 docstring 문�
 | ----------------------------------- | --------------------------- | ------------------------------------------------------------------------------- |
 | Apple silicon macOS, Docker Desktop | ✅ 확인 완료                | 두 예제로 실제 실행 네 번                                                       |
 | arm64 Linux, Docker Engine          | ⚠️ 미확인                   | 위 두 조건은 맞지만 아직 실행해 보지 않았습니다                                 |
-| Intel·AMD(x86_64) Linux와 macOS     | ❌ 0.1.0 미지원             | 엔진이 x86_64로 보고되며 고정 이미지는 `linux/arm64`뿐입니다                    |
-| Windows                             | ❌ 0.1.0 미지원             | 일반 Windows는 파일 검사에서 거부되고 x86_64 PC의 WSL2는 이미지 제약에 걸립니다 |
+| Intel·AMD(x86_64) Linux와 macOS     | ❌ 0.1.1 미지원             | 엔진이 x86_64로 보고되며 고정 이미지는 `linux/arm64`뿐입니다                    |
+| Windows                             | ❌ 0.1.1 미지원             | 일반 Windows는 파일 검사에서 거부되고 x86_64 PC의 WSL2는 이미지 제약에 걸립니다 |
 
 정적 검사는 Python 3.12가 도는 곳이면 어디서나 씁니다. 순수 Python이며 Linux·macOS·Windows용 릴리스
 실행 파일은 CI에서 빌드한 뒤 `scan`으로 스모크 테스트합니다. x86_64 지원은
@@ -213,7 +213,7 @@ umask 077
 
 ## 기술 설계
 
-0.1.0이 어떻게 만들어졌는지 설명합니다. 전체 계약은 [참조 문서](INDEX.md)에 있습니다.
+0.1.1이 어떻게 만들어졌는지 설명합니다. 전체 계약은 [참조 문서](INDEX.md)에 있습니다.
 
 ### 구조
 
@@ -344,7 +344,7 @@ AuthZest는 Codex App Server 프로토콜, 곧 stdio 위의 JSON-RPC(`codex app-
 - 응답은 4 KiB 이하의 JSON 또는 빈 본문입니다. 기대 답은 직접 쓰며 모델의 PoC는 지정 회귀 요청과 같아야
   합니다.
 - 사례 일치는 유한한 관찰입니다. 다중 파일 프로젝트, 다른 모듈의 router, 데이터베이스 기반 의존성, 다른
-  HTTP 메서드는 0.1.0에서 지원하지 않습니다.
+  HTTP 메서드는 0.1.1에서 지원하지 않습니다.
 - 외부 수정은 소스 checkout이나 이를 빌드한 wheel에서 실행합니다. 릴리스 페이지의 독립 실행 파일은 정적
   검사와 오프라인 미리보기만 지원합니다.
 
@@ -360,7 +360,7 @@ AuthZest는 Codex App Server 프로토콜, 곧 stdio 위의 JSON-RPC(`codex app-
 
 AuthZest는 범용 FastAPI 프로젝트의 인가 결함을 분석하고 자동으로 패치하는 것을 목표로 시작했습니다.
 그런데 AI가 쓴 코드를 안전하게 실행하고 독립된 정답으로 수정 여부를 판단하는 데 대부분의 노력이
-들었습니다. 그래서 0.1.0은 결함 유형 하나만 다루되 그 흐름은 처음부터 끝까지 검증하도록 완성했습니다.
+들었습니다. 그래서 0.1은 결함 유형 하나만 다루되 그 흐름은 처음부터 끝까지 검증하도록 완성했습니다.
 
 1. 기존 정적 검사를 바탕으로 파일을 넘나드는 라우트 → 의존성 → 핸들러 → 데이터 접근 그래프.
 2. 그 그래프에서 문맥을 고르는 다중 파일 수정 제안.
