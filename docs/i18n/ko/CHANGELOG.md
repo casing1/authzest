@@ -45,6 +45,14 @@ AuthZest의 주요 변경사항을 기록합니다.
   각각 별도 절로 나눴습니다. Codex와 Docker 없이 확인하는 방법과 AI 코딩 도구의 도움을 받았다는 점도
   밝혔습니다.
 
+### 보안
+
+- 프런트엔드 개발 의존성의 Dependabot 알림 5개를 고쳤습니다([#245](https://github.com/casing1/authzest/issues/245)).
+  - cross-spawn을 7.0.6에서 7.1.2로 올려 Windows 명령·인자 주입 세 건을 막았습니다.
+  - minimatch 고정값을 11.0.1에서 11.0.9로 올려 컴파일 시간 급증과 `escape()` 불일치를 고쳤습니다.
+  - 두 패키지는 ESLint만 쓰며 실행 파일과 대시보드에는 들어가지 않습니다.
+  - 의존성 테스트는 minimatch 11.0.9가 여전히 작업량을 제한하는지 확인합니다.
+
 ### 제거
 
 - 일본어·러시아어 README 번역을 지웠습니다([#232](https://github.com/casing1/authzest/issues/232)).
