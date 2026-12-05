@@ -18,6 +18,7 @@ AuthZest의 주요 변경사항을 기록합니다.
 
 - README 첫머리에 `repo-fix`의 실행 환경(Docker가 있는 Apple silicon Mac이나 arm64 Linux)과 Windows나
   Intel·AMD PC에서 해 볼 수 있는 확인 방법을 알리는 안내를 넣었습니다.
+- 배지 아래의 절 이동 링크 줄을 없앴습니다. 목차가 같은 역할을 합니다.
 
 ## [0.1.1] - 2026-12-05
 
