@@ -40,6 +40,8 @@ AuthZest의 주요 변경사항을 기록합니다.
 - README에 기술 설계 절을 넣었습니다([#237](https://github.com/casing1/authzest/issues/237)). 구조, AST 파서와
   규칙, 입력 캡처와 해시 식별자, Codex App Server 계약, 격리된 A/B 컨테이너, 통과·실패 판정 규칙, 승인 코드,
   원본 쓰기와 복구 단계, 테스트를 다룹니다.
+- README를 과목 전시회 형식에 맞췄습니다([#241](https://github.com/casing1/authzest/issues/241)). 목차, 배경,
+  기술 스택, 설명을 붙인 프로젝트 트리, 사용한 오픈소스와 라이선스를 넣었습니다.
 
 ### 제거
 
