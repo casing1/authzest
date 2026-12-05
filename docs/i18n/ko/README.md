@@ -45,6 +45,12 @@ AuthZest는 격리된 컨테이너에서 버그가 실제로 있었는지, 수�
 [릴리스와 다운로드](https://github.com/casing1/authzest/releases/tag/v0.1.1) ·
 [릴리스 노트](releases/0.1.1.md) · [변경 기록](CHANGELOG.md)
 
+> [!IMPORTANT]
+> **실행 환경.** `repo-fix`는 Apple silicon Mac이나 arm64 Linux에서 Docker와 함께 동작합니다. Windows나
+> Intel·AMD PC에서는 설계상 실행을 거부합니다. 이런 환경에서도
+> [릴리스 페이지](https://github.com/casing1/authzest/releases/latest)의 Windows 실행 파일로 정적 검사를 돌려 볼 수 있습니다. 실제 실행 결과는
+> [시연](#시연)에 있습니다. 이렇게 제한한 이유는 [지원 플랫폼](#지원-플랫폼)을 보세요.
+
 ## 목차
 
 1. [왜 AuthZest인가](#왜-authzest인가)

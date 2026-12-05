@@ -14,6 +14,11 @@ AuthZest의 주요 변경사항을 기록합니다.
 
 ## [Unreleased]
 
+### 변경
+
+- README 첫머리에 `repo-fix`의 실행 환경(Docker가 있는 Apple silicon Mac이나 arm64 Linux)과 Windows나
+  Intel·AMD PC에서 해 볼 수 있는 확인 방법을 알리는 안내를 넣었습니다.
+
 ## [0.1.1] - 2026-12-05
 
 과제 제출을 위해 현재 `main`을 낸 패치 릴리스입니다([#239](https://github.com/casing1/authzest/issues/239)).
