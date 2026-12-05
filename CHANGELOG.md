@@ -18,6 +18,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - The README opens with a notice on where `repo-fix` runs (a Mac with Apple silicon or arm64 Linux,
   with Docker) and what to try on Windows or an Intel or AMD PC.
+- The README drops the section link row under the badges; the contents list already covers it.
 
 ## [0.1.1] - 2026-12-05
 

@@ -16,17 +16,6 @@
 </p>
 
 <p align="center">
-  <a href="#how-it-works">How it works</a> ·
-  <a href="#demo">Demo</a> ·
-  <a href="#tech-stack">Tech stack</a> ·
-  <a href="#project-structure">Structure</a> ·
-  <a href="#quick-start">Quick start</a> ·
-  <a href="#technical-design">Technical design</a> ·
-  <a href="#original-goal-and-roadmap">Roadmap</a> ·
-  <a href="docs/README.md">Docs</a>
-</p>
-
-<p align="center">
   <strong>English</strong> ·
   <a href="docs/i18n/ko/README.md">한국어</a>
 </p>

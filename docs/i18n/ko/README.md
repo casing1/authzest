@@ -16,17 +16,6 @@
 </p>
 
 <p align="center">
-  <a href="#동작-방식">동작 방식</a> ·
-  <a href="#시연">시연</a> ·
-  <a href="#기술-스택">기술 스택</a> ·
-  <a href="#프로젝트-구조">구조</a> ·
-  <a href="#빠른-시작">빠른 시작</a> ·
-  <a href="#기술-설계">기술 설계</a> ·
-  <a href="#원래-목표와-로드맵">로드맵</a> ·
-  <a href="INDEX.md">문서</a>
-</p>
-
-<p align="center">
   <a href="../../../README.md">English</a> ·
   <strong>한국어</strong>
 </p>
