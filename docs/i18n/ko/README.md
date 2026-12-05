@@ -510,6 +510,8 @@ AuthZest는 다른 프로젝트의 코드를 복사하지 않았습니다. 아�
 오픈소스 패키지는 [사용한 오픈소스](#사용한-오픈소스)와 [서드파티 목록](reference/THIRD_PARTY.md)에 모두
 있습니다.
 
+이 프로젝트는 AI 코딩 도구의 도움을 받아 개발했습니다.
+
 ## 라이선스
 
 AuthZest는 [MIT 라이선스](../../../LICENSE)로 배포합니다(Copyright (c) 2026 AuthZest contributors). 의존성과

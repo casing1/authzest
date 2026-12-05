@@ -528,6 +528,8 @@ All code in this repository was written for AuthZest; no code was copied from ot
 open-source packages it depends on are listed in [Open source used](#open-source-used) and, in full,
 in the [third-party list](docs/reference/THIRD_PARTY.md).
 
+AI coding assistants helped in developing this project.
+
 ## License
 
 AuthZest is released under the [MIT License](LICENSE), Copyright (c) 2026 AuthZest contributors.
