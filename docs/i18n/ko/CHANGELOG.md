@@ -14,6 +14,12 @@ AuthZest의 주요 변경사항을 기록합니다.
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-05
+
+과제 제출을 위해 현재 `main`을 낸 패치 릴리스입니다([#239](https://github.com/casing1/authzest/issues/239)).
+기능과 계약 변경은 없으며 `repo-fix`, `repo-restore`, `scan`, 대시보드는 0.1.0과 똑같이 동작합니다.
+[릴리스 노트](releases/0.1.1.md)를 참고하세요.
+
 ### 변경
 
 - HTTP 파일 세션과 generated-repair 세션은 다시 확인할 때마다 요청, 응답, 사례, 계획 계약을 모두 새로
@@ -29,7 +35,7 @@ AuthZest의 주요 변경사항을 기록합니다.
   링크는 새 제목으로 고쳤습니다.
 - README에 지원 플랫폼 표를 넣었습니다([#234](https://github.com/casing1/authzest/issues/234)).
   `repo-fix`는 Apple silicon macOS에서 확인했고 arm64 Linux에서는 확인하지 않았습니다. POSIX 호스트와
-  `linux/arm64` Docker 엔진이 필요해 0.1.0에서는 x86_64 호스트와 Windows에서 돌지 않습니다. 정적 검사는
+  `linux/arm64` Docker 엔진이 필요해 이번 릴리스에서는 x86_64 호스트와 Windows에서 돌지 않습니다. 정적 검사는
   어디서나 됩니다. 배지, 절 이동 링크, 핵심 기능 카드, 흐름도도 더했습니다.
 - README에 기술 설계 절을 넣었습니다([#237](https://github.com/casing1/authzest/issues/237)). 구조, AST 파서와
   규칙, 입력 캡처와 해시 식별자, Codex App Server 계약, 격리된 A/B 컨테이너, 통과·실패 판정 규칙, 승인 코드,
@@ -39,7 +45,6 @@ AuthZest의 주요 변경사항을 기록합니다.
 
 - 일본어·러시아어 README 번역을 지웠습니다([#232](https://github.com/casing1/authzest/issues/232)).
   README는 영어와 한국어로만 두고, 문서 검사도 이 두 개만 요구합니다.
-
 - 어떤 CLI 명령에서도 쓰이지 않던 이전 단계 소스 모듈과 그 테스트를 지웠습니다
   ([#228](https://github.com/casing1/authzest/issues/228)). S2–S4 외부 저장소 모듈과 `runtime/repository/`, 소유 사례 계획을 포함한 #80·#81
   소유 정책 검사, 생성 수정 생명주기 모델과 endpoint bootstrap입니다. `repo-fix`, `repo-restore`,
@@ -902,6 +907,7 @@ Python 패키지는 `0.1.0a2`, 리포트 스키마는 `1.2`, 릴리스 커밋은
 - HTTP API 계약에서 호출자가 지정하는 파일시스템 경로를 제거했습니다.
 
 [Unreleased]: https://github.com/casing1/authzest/commits/main/
+[0.1.1]: https://github.com/casing1/authzest/releases/tag/v0.1.1
 [0.1.0]: https://github.com/casing1/authzest/issues/150
 [0.1.0-alpha.4]: https://github.com/casing1/authzest/releases/tag/v0.1.0-alpha.4
 [0.1.0-alpha.3]: https://github.com/casing1/authzest/releases/tag/v0.1.0-alpha.3
