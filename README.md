@@ -46,6 +46,12 @@ keeps a backup you can restore.
 [Release and downloads](https://github.com/casing1/authzest/releases/tag/v0.1.1) ·
 [Release notes](docs/releases/0.1.1.md) · [Changelog](CHANGELOG.md)
 
+> [!IMPORTANT]
+> **Where it runs.** `repo-fix` needs Docker on a Mac with Apple silicon or on arm64 Linux. On
+> Windows or an Intel or AMD PC it refuses to run, by design. There you can still run the static
+> scan with the Windows executable from the [release page](https://github.com/casing1/authzest/releases/latest) and see a recorded real run in
+> the [Demo](#demo). [Platform support](#platform-support) explains why.
+
 ## Contents
 
 1. [Why AuthZest](#why-authzest)

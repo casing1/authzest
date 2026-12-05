@@ -14,6 +14,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- The README opens with a notice on where `repo-fix` runs (a Mac with Apple silicon or arm64 Linux,
+  with Docker) and what to try on Windows or an Intel or AMD PC.
+
 ## [0.1.1] - 2026-12-05
 
 Patch release of the current `main` for the course submission
