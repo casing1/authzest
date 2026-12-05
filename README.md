@@ -55,16 +55,19 @@ keeps a backup you can restore.
 5. [Tech stack](#tech-stack)
 6. [Project structure](#project-structure)
 7. [Platform support](#platform-support)
-8. [Quick start](#quick-start)
-9. [Reading the result](#reading-the-result)
-10. [Use it on your own file](#use-it-on-your-own-file)
-11. [Technical design](#technical-design)
-12. [Scope and limits](#scope-and-limits)
-13. [Other features](#other-features)
-14. [Original goal and roadmap](#original-goal-and-roadmap)
-15. [Development and verification](#development-and-verification)
-16. [Open source used](#open-source-used)
-17. [Security, references and license](#security-references-and-license)
+8. [Try it without Codex or Docker](#try-it-without-codex-or-docker)
+9. [Quick start](#quick-start)
+10. [Reading the result](#reading-the-result)
+11. [Use it on your own file](#use-it-on-your-own-file)
+12. [Technical design](#technical-design)
+13. [Scope and limits](#scope-and-limits)
+14. [Other features](#other-features)
+15. [Original goal and roadmap](#original-goal-and-roadmap)
+16. [Development and verification](#development-and-verification)
+17. [Open source used](#open-source-used)
+18. [References](#references)
+19. [License](#license)
+20. [Security](#security)
 
 ## Why AuthZest
 
@@ -225,6 +228,28 @@ pinned runtime images are built for that platform only.
 The static scan runs anywhere Python 3.12 does: it is pure Python, and the release executables for
 Linux, macOS and Windows are built and smoke-tested in CI with `scan`. x86_64 support for `repo-fix`
 is on the [roadmap](#original-goal-and-roadmap).
+
+## Try it without Codex or Docker
+
+These commands show that AuthZest works in a few minutes, with no model call, container or login.
+The scan runs on any OS; the preview and the tests need macOS or Linux.
+
+```bash
+git clone https://github.com/casing1/authzest.git
+cd authzest
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -e '.[dev]'
+.venv/bin/authzest scan examples/fastapi_inventory
+.venv/bin/authzest repo-fix examples/external_notes_app --source app.py --policy policy.txt --model EXPLICIT_MODEL --preview-only
+.venv/bin/python -m pytest tests/test_repository_http_*.py
+```
+
+- `scan` lists the example's three GET routes with their files, lines and registration IDs.
+- `--preview-only` prints exactly what would be sent to Codex and the hashes your case file must
+  carry. Nothing is sent or written.
+- The tests cover the whole `repo-fix` path: 1,583 tests in under a minute.
+
+On Windows, download the executable from the [release page](https://github.com/casing1/authzest/releases/latest) and run it with `scan PATH`.
 
 ## Quick start
 
@@ -487,9 +512,28 @@ its own license:
 The [third-party list](docs/reference/THIRD_PARTY.md) has every package, its license and where it is
 used.
 
-## Security, references and license
+## References
 
-- [Security policy](SECURITY.md), including the `repo-fix` boundaries.
-- [References and third-party software](docs/reference/THIRD_PARTY.md): no copied code; dependencies
-  and bundled runtime components keep their own licenses.
-- [MIT license](LICENSE).
+- OWASP API Security Top 10 2023, [API1: Broken Object Level Authorization](https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/): the class of
+  defect that `repo-fix` targets.
+- MITRE [CWE-639: Authorization Bypass Through User-Controlled Key](https://cwe.mitre.org/data/definitions/639.html).
+- [FastAPI documentation](https://fastapi.tiangolo.com/) for routes, dependencies and headers.
+- Python [`ast` module documentation](https://docs.python.org/3.12/library/ast.html) for the parser.
+- [Docker documentation](https://docs.docker.com/) for container isolation, networking and image
+  building.
+- [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
+  [Semantic Versioning](https://semver.org/spec/v2.0.0.html) for release records.
+
+All code in this repository was written for AuthZest; no code was copied from other projects. The
+open-source packages it depends on are listed in [Open source used](#open-source-used) and, in full,
+in the [third-party list](docs/reference/THIRD_PARTY.md).
+
+## License
+
+AuthZest is released under the [MIT License](LICENSE), Copyright (c) 2026 AuthZest contributors.
+Its dependencies and bundled runtime components keep their own licenses, listed in
+[Open source used](#open-source-used).
+
+## Security
+
+The [security policy](SECURITY.md) explains how to report a problem and the `repo-fix` boundaries.
