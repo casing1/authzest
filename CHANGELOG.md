@@ -45,6 +45,11 @@ Patch release of the current `main` for the course submission
   It covers the architecture, the AST parser and its rules, input capture and hash identities, the
   Codex App Server contract, the isolated A/B containers, the pass and fail rules, the consent codes,
   the original write and recovery steps, and testing.
+- The README follows the course exhibition layout ([#241](https://github.com/casing1/authzest/issues/241)):
+  a table of contents, a motivation section, the tech stack, an annotated project tree and the
+  open-source packages it uses with their licenses. References, License and Security are separate
+  sections, a quick check runs without Codex or Docker, and the references note that AI coding
+  assistants helped in development.
 
 ### Removed
 

@@ -18,7 +18,8 @@
 <p align="center">
   <a href="#동작-방식">동작 방식</a> ·
   <a href="#시연">시연</a> ·
-  <a href="#지원-플랫폼">지원 플랫폼</a> ·
+  <a href="#기술-스택">기술 스택</a> ·
+  <a href="#프로젝트-구조">구조</a> ·
   <a href="#빠른-시작">빠른 시작</a> ·
   <a href="#기술-설계">기술 설계</a> ·
   <a href="#원래-목표와-로드맵">로드맵</a> ·
@@ -43,6 +44,43 @@ AuthZest는 격리된 컨테이너에서 버그가 실제로 있었는지, 수�
 **AuthZest 0.1.1은 2026-12-05에 릴리스했습니다.**
 [릴리스와 다운로드](https://github.com/casing1/authzest/releases/tag/v0.1.1) ·
 [릴리스 노트](releases/0.1.1.md) · [변경 기록](CHANGELOG.md)
+
+## 목차
+
+1. [왜 AuthZest인가](#왜-authzest인가)
+2. [핵심 기능](#핵심-기능)
+3. [동작 방식](#동작-방식)
+4. [시연](#시연)
+5. [기술 스택](#기술-스택)
+6. [프로젝트 구조](#프로젝트-구조)
+7. [지원 플랫폼](#지원-플랫폼)
+8. [Codex와 Docker 없이 확인하기](#codex와-docker-없이-확인하기)
+9. [빠른 시작](#빠른-시작)
+10. [결과 읽기](#결과-읽기)
+11. [내 파일에 쓰기](#내-파일에-쓰기)
+12. [기술 설계](#기술-설계)
+13. [범위와 한계](#범위와-한계)
+14. [그 밖의 기능](#그-밖의-기능)
+15. [원래 목표와 로드맵](#원래-목표와-로드맵)
+16. [개발과 검증](#개발과-검증)
+17. [사용한 오픈소스](#사용한-오픈소스)
+18. [참고 자료](#참고-자료)
+19. [라이선스](#라이선스)
+20. [보안](#보안)
+
+## 왜 AuthZest인가
+
+객체 수준 인가 실패(BOLA)는 OWASP API Security Top 10(2023)의 첫 번째 위험입니다. 핸들러마다 객체의
+소유자와 호출자를 직접 비교해야 해서 빠뜨리기 쉽습니다. 확인이 빠져도 응답은 평범한 200이라 눈에 잘
+띄지도 않습니다.
+
+AI 코딩 도구는 몇 초 만에 수정안을 내놓습니다. 하지만 그 수정이 실제로 맞는지는 아직 아무도 확인하지
+않았습니다. 버그를 놓치거나 정상 사용자를 막거나 다른 동작을 바꿀 수도 있는데, 모델의 설명만으로는
+어느 쪽인지 알 수 없습니다.
+
+AuthZest는 모델을 신뢰하지 않는 작성자로 다룹니다. 수정안은 격리 컨테이너에서 직접 검토한 답을 기준으로
+두 가지를 증명해야 합니다. 버그가 실제로 있었다는 것, 그리고 수정이 정상 접근은 그대로 두고 버그만
+없앤다는 것입니다. 그 뒤에만 파일을 고칠 수 있으며 고친 내용은 되돌릴 수 있습니다.
 
 ## 핵심 기능
 
@@ -122,6 +160,53 @@ diff에는 소유자 확인이 들어갑니다. 모델이 모듈 docstring 문�
 주문 앱은 일부러 다르게 만들었습니다. 사용자를 `Depends` 헬퍼로 받고 지원팀은 모든 주문을 읽을 수
 있으며 없는 주문은 계속 404여야 합니다. 수정안은 이 동작을 모두 지켜야 합니다.
 
+## 기술 스택
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white" alt="Python 3.12">
+  <img src="https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white" alt="FastAPI">
+  <img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black" alt="React 19">
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white" alt="TypeScript">
+  <img src="https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white" alt="Vite">
+  <img src="https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white" alt="Docker">
+  <img src="https://img.shields.io/badge/OpenAI%20Codex-412991?logo=openai&logoColor=white" alt="OpenAI Codex">
+  <img src="https://img.shields.io/badge/GitHub%20Actions-2088FF?logo=githubactions&logoColor=white" alt="GitHub Actions">
+  <img src="https://img.shields.io/badge/pytest-0A9EDC?logo=pytest&logoColor=white" alt="pytest">
+</p>
+
+| 분야       | 기술                                                                                        |
+| ---------- | ------------------------------------------------------------------------------------------- |
+| 언어와 CLI | Python 3.12, Typer                                                                          |
+| 정적 분석  | Python 표준 라이브러리 `ast`                                                                |
+| AI 모델    | OpenAI Codex CLI `0.153.0`, App Server(stdio 위 JSON-RPC)로 연동                            |
+| 격리       | `linux/arm64` 고정 이미지를 쓰는 Docker, 컨테이너 안에서는 FastAPI와 Uvicorn이 대상 앱 실행 |
+| 대시보드   | FastAPI·Uvicorn 백엔드, React 19·TypeScript·Vite 프런트엔드                                 |
+| 패키징     | setuptools wheel, SHA-256 체크섬을 붙인 PyInstaller 실행 파일                               |
+| 품질과 CI  | pytest, Ruff, ESLint, Prettier, Node 테스트 러너, GitHub Actions와 CodeQL                   |
+
+## 프로젝트 구조
+
+```text
+authzest/
+├── src/authzest/
+│   ├── cli.py            # Typer 명령과 대화형 승인
+│   ├── parser/           # AST 기반 라우트·의존성 탐지
+│   ├── analyzer/         # no-follow 입력 캡처와 선언 정리
+│   ├── codex/            # 모델 계약과 App Server 클라이언트
+│   ├── runner/           # repo-fix 단계, A/B 검사, 원본 쓰기와 복구
+│   └── api/              # 대시보드용 FastAPI 백엔드
+├── runtime/              # 컨테이너용 guest 스크립트와 고정 이미지 레시피
+├── frontend/             # React + TypeScript(Vite) 대시보드
+├── examples/             # repo-fix 시연 앱과 scan 예제
+├── tests/                # pytest 테스트와 fixture
+├── scripts/              # runtime 준비, 릴리스 스모크 검사, 문서·포맷 검사
+├── docs/                 # 안내서, 참조 문서, 릴리스 노트, 한국어 번역
+└── .github/workflows/    # CI, 네이티브 미리보기 빌드, 릴리스 파이프라인
+```
+
+`src/`의 Python 코드는 4만 줄쯤입니다. 실행에 꼭 필요한 의존성은 Typer 하나이고 파서는 표준 라이브러리만
+씁니다.
+
 ## 지원 플랫폼
 
 `repo-fix`는 호스트에 두 가지를 요구합니다. 파일을 no-follow 핸들로만 읽고 쓰므로 POSIX 운영체제여야
@@ -137,6 +222,28 @@ diff에는 소유자 확인이 들어갑니다. 모델이 모듈 docstring 문�
 정적 검사는 Python 3.12가 도는 곳이면 어디서나 씁니다. 순수 Python이며 Linux·macOS·Windows용 릴리스
 실행 파일은 CI에서 빌드한 뒤 `scan`으로 스모크 테스트합니다. x86_64 지원은
 [로드맵](#원래-목표와-로드맵)에 있습니다.
+
+## Codex와 Docker 없이 확인하기
+
+모델 호출, 컨테이너, 로그인 없이 몇 분 안에 AuthZest가 동작하는지 확인하는 명령입니다. 정적 검사는 모든
+OS에서 돌며 미리보기와 테스트에는 macOS나 Linux가 필요합니다.
+
+```bash
+git clone https://github.com/casing1/authzest.git
+cd authzest
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -e '.[dev]'
+.venv/bin/authzest scan examples/fastapi_inventory
+.venv/bin/authzest repo-fix examples/external_notes_app --source app.py --policy policy.txt --model EXPLICIT_MODEL --preview-only
+.venv/bin/python -m pytest tests/test_repository_http_*.py
+```
+
+- `scan`은 예제의 GET 라우트 3개를 파일, 줄 번호, 등록 ID와 함께 보여 줍니다.
+- `--preview-only`는 Codex에 보낼 내용과 사례 파일에 들어가야 할 해시를 그대로 출력합니다. 아무것도
+  보내거나 쓰지 않습니다.
+- 테스트는 `repo-fix` 경로 전체를 다룹니다. 1,583개이고 1분 안에 끝납니다.
+
+Windows에서는 [릴리스 페이지](https://github.com/casing1/authzest/releases/latest)에서 실행 파일을 받아 `scan PATH`로 실행합니다.
 
 ## 빠른 시작
 
@@ -214,20 +321,6 @@ umask 077
 ## 기술 설계
 
 0.1.1이 어떻게 만들어졌는지 설명합니다. 전체 계약은 [참조 문서](INDEX.md)에 있습니다.
-
-### 구조
-
-| 계층          | 위치                                             | 역할                                                             |
-| ------------- | ------------------------------------------------ | ---------------------------------------------------------------- |
-| CLI           | `src/authzest/cli.py`                            | Typer 명령, 대화형 승인, 최종 JSON 결과.                         |
-| 정적 분석     | `src/authzest/parser/`, `src/authzest/analyzer/` | AST 기반 라우트·의존성 탐지, no-follow 입력 캡처.                |
-| 모델 어댑터   | `src/authzest/codex/`                            | 요청·응답 계약, Codex App Server 클라이언트.                     |
-| 워크플로      | `src/authzest/runner/`                           | `repo-fix` 단계, 비공개 사본, A/B 검사, 원본 쓰기와 복구.        |
-| runtime guest | `runtime/repository_http/`                       | 고정 A/B 이미지 레시피, 앱 실행기(A)와 요청 중계기(B).           |
-| 대시보드      | `src/authzest/api/`, `frontend/`                 | FastAPI 백엔드와 저장 결과를 보는 React + TypeScript(Vite) 화면. |
-
-`src/`의 Python 코드는 4만 줄쯤입니다. 실행에 꼭 필요한 의존성은 Typer 하나이고 파서는 표준 라이브러리만
-씁니다.
 
 ### 파서
 
@@ -384,9 +477,47 @@ node scripts/check_docs.mjs
 CI는 pull request마다 Python 테스트, 프런트엔드 검사, CodeQL을 실행하고 이식성 검사는 Windows에서도
 돌립니다. [기여 안내](CONTRIBUTING.md)와 [문서 색인](INDEX.md)을 참고하세요.
 
-## 보안, 참고 자료, 라이선스
+## 사용한 오픈소스
 
-- [보안 정책](SECURITY.md): `repo-fix`의 보안 경계를 포함합니다.
-- [참고 자료·서드파티 소프트웨어](reference/THIRD_PARTY.md): 복사한 코드는 없으며 의존성과 함께 배포되는
-  runtime 구성 요소는 각자의 라이선스를 따릅니다.
-- [MIT 라이선스](../../../LICENSE).
+AuthZest는 다른 프로젝트의 코드를 복사하지 않았습니다. 아래 오픈소스 패키지에 의존하며 각 패키지는 자체
+라이선스를 따릅니다.
+
+| 구성 요소                             | 라이선스               | 역할                                             |
+| ------------------------------------- | ---------------------- | ------------------------------------------------ |
+| Typer, Click, Rich                    | MIT, BSD-3-Clause      | CLI                                              |
+| FastAPI, Starlette, Pydantic, Uvicorn | MIT, BSD-3-Clause      | 대시보드 API와 대상 앱 컨테이너                  |
+| React                                 | MIT                    | 대시보드(빌드 결과물에 포함)                     |
+| Vite, TypeScript, ESLint, Prettier    | MIT, Apache-2.0        | 프런트엔드 빌드·품질 도구(배포물에 미포함)       |
+| PyInstaller                           | GPL-2.0(부트로더 예외) | 독립 실행 파일                                   |
+| pytest, Ruff                          | MIT                    | 테스트와 lint                                    |
+| OpenAI Codex CLI                      | Apache-2.0             | 외부 도구(번들하지 않음, 사용자 로그인으로 실행) |
+| Docker                                | 자체 약관              | 외부 도구(번들하지 않음)                         |
+
+전체 패키지와 라이선스, 쓰이는 곳은 [서드파티 목록](reference/THIRD_PARTY.md)에 있습니다.
+
+## 참고 자료
+
+- OWASP API Security Top 10 2023의 [API1: Broken Object Level Authorization](https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/):
+  `repo-fix`가 다루는 결함 유형.
+- MITRE [CWE-639: Authorization Bypass Through User-Controlled Key](https://cwe.mitre.org/data/definitions/639.html).
+- 라우트, 의존성, 헤더 처리는 [FastAPI 문서](https://fastapi.tiangolo.com/)를 참고했습니다.
+- 파서는 Python [`ast` 모듈 문서](https://docs.python.org/3.12/library/ast.html)를 참고했습니다.
+- 컨테이너 격리, 네트워크, 이미지 빌드는 [Docker 문서](https://docs.docker.com/)를 참고했습니다.
+- 릴리스 기록은 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)와
+  [Semantic Versioning](https://semver.org/spec/v2.0.0.html)을 따릅니다.
+
+이 저장소의 코드는 모두 AuthZest를 위해 작성했으며 다른 프로젝트의 코드를 복사하지 않았습니다. 의존하는
+오픈소스 패키지는 [사용한 오픈소스](#사용한-오픈소스)와 [서드파티 목록](reference/THIRD_PARTY.md)에 모두
+있습니다.
+
+이 프로젝트는 AI 코딩 도구의 도움을 받아 개발했습니다.
+
+## 라이선스
+
+AuthZest는 [MIT 라이선스](../../../LICENSE)로 배포합니다(Copyright (c) 2026 AuthZest contributors). 의존성과
+함께 배포되는 runtime 구성 요소는 각자의 라이선스를 따르며 [사용한 오픈소스](#사용한-오픈소스)에
+정리했습니다.
+
+## 보안
+
+문제를 신고하는 방법과 `repo-fix`의 보안 경계는 [보안 정책](SECURITY.md)에 있습니다.

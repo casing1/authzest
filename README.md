@@ -18,7 +18,8 @@
 <p align="center">
   <a href="#how-it-works">How it works</a> ·
   <a href="#demo">Demo</a> ·
-  <a href="#platform-support">Platform support</a> ·
+  <a href="#tech-stack">Tech stack</a> ·
+  <a href="#project-structure">Structure</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#technical-design">Technical design</a> ·
   <a href="#original-goal-and-roadmap">Roadmap</a> ·
@@ -44,6 +45,44 @@ keeps a backup you can restore.
 **AuthZest 0.1.1 was released on 2026-12-05.**
 [Release and downloads](https://github.com/casing1/authzest/releases/tag/v0.1.1) ·
 [Release notes](docs/releases/0.1.1.md) · [Changelog](CHANGELOG.md)
+
+## Contents
+
+1. [Why AuthZest](#why-authzest)
+2. [Highlights](#highlights)
+3. [How it works](#how-it-works)
+4. [Demo](#demo)
+5. [Tech stack](#tech-stack)
+6. [Project structure](#project-structure)
+7. [Platform support](#platform-support)
+8. [Try it without Codex or Docker](#try-it-without-codex-or-docker)
+9. [Quick start](#quick-start)
+10. [Reading the result](#reading-the-result)
+11. [Use it on your own file](#use-it-on-your-own-file)
+12. [Technical design](#technical-design)
+13. [Scope and limits](#scope-and-limits)
+14. [Other features](#other-features)
+15. [Original goal and roadmap](#original-goal-and-roadmap)
+16. [Development and verification](#development-and-verification)
+17. [Open source used](#open-source-used)
+18. [References](#references)
+19. [License](#license)
+20. [Security](#security)
+
+## Why AuthZest
+
+Broken object level authorization is the first risk in the OWASP API Security Top 10 (2023). The
+bug is easy to write and hard to spot: each handler has to compare the object's owner with the
+caller itself, and a missing check still answers with an ordinary 200.
+
+AI coding tools can propose a fix in seconds, but nobody has checked yet whether it works. It may
+miss the bug, block legitimate users or change other behaviour, and the model's own explanation
+cannot tell you which.
+
+AuthZest treats the model as an untrusted author. In isolated containers and against answers you
+reviewed, the repair has to prove two things: the bug was really there, and the repair removes it
+while legitimate access keeps working. Only then may it touch your file, and you can undo the
+change.
 
 ## Highlights
 
@@ -126,6 +165,53 @@ Verified runs with a real model (`gpt-5.6-sol`) and Docker Desktop on a Mac with
 The orders app differs on purpose: the user comes from a `Depends` helper, support staff may read
 every order, and an unknown order must stay 404. The repair has to keep those behaviours.
 
+## Tech stack
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white" alt="Python 3.12">
+  <img src="https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white" alt="FastAPI">
+  <img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black" alt="React 19">
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white" alt="TypeScript">
+  <img src="https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white" alt="Vite">
+  <img src="https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white" alt="Docker">
+  <img src="https://img.shields.io/badge/OpenAI%20Codex-412991?logo=openai&logoColor=white" alt="OpenAI Codex">
+  <img src="https://img.shields.io/badge/GitHub%20Actions-2088FF?logo=githubactions&logoColor=white" alt="GitHub Actions">
+  <img src="https://img.shields.io/badge/pytest-0A9EDC?logo=pytest&logoColor=white" alt="pytest">
+</p>
+
+| Area             | Technology                                                                             |
+| ---------------- | -------------------------------------------------------------------------------------- |
+| Language and CLI | Python 3.12, Typer                                                                     |
+| Static analysis  | Python standard library `ast`                                                          |
+| AI model         | OpenAI Codex CLI `0.153.0` through its App Server (JSON-RPC over stdio)                |
+| Isolation        | Docker with pinned `linux/arm64` images; FastAPI and Uvicorn run the target app inside |
+| Dashboard        | FastAPI and Uvicorn backend; React 19, TypeScript and Vite frontend                    |
+| Packaging        | setuptools wheel; PyInstaller executables with SHA-256 checksums                       |
+| Quality and CI   | pytest, Ruff, ESLint, Prettier, Node test runner; GitHub Actions and CodeQL            |
+
+## Project structure
+
+```text
+authzest/
+├── src/authzest/
+│   ├── cli.py            # Typer commands and interactive decisions
+│   ├── parser/           # AST route and dependency discovery
+│   ├── analyzer/         # No-follow input capture and declarations
+│   ├── codex/            # Model contracts and the App Server client
+│   ├── runner/           # repo-fix steps, A/B checks, original write and restore
+│   └── api/              # FastAPI backend for the dashboard
+├── runtime/              # Guest scripts and pinned image recipes for the containers
+├── frontend/             # React + TypeScript (Vite) dashboard
+├── examples/             # Demo apps for repo-fix and fixtures for scan
+├── tests/                # pytest suite and fixtures
+├── scripts/              # Runtime setup, release smoke checks, doc and format guards
+├── docs/                 # Guides, references, release notes and Korean translations
+└── .github/workflows/    # CI, native preview builds and the release pipeline
+```
+
+The Python package has about 40,000 lines in `src/`. Its only required runtime dependency is Typer,
+and the parser uses nothing outside the standard library.
+
 ## Platform support
 
 `repo-fix` needs two things from the host: a POSIX operating system, because it reads and writes
@@ -142,6 +228,28 @@ pinned runtime images are built for that platform only.
 The static scan runs anywhere Python 3.12 does: it is pure Python, and the release executables for
 Linux, macOS and Windows are built and smoke-tested in CI with `scan`. x86_64 support for `repo-fix`
 is on the [roadmap](#original-goal-and-roadmap).
+
+## Try it without Codex or Docker
+
+These commands show that AuthZest works in a few minutes, with no model call, container or login.
+The scan runs on any OS; the preview and the tests need macOS or Linux.
+
+```bash
+git clone https://github.com/casing1/authzest.git
+cd authzest
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -e '.[dev]'
+.venv/bin/authzest scan examples/fastapi_inventory
+.venv/bin/authzest repo-fix examples/external_notes_app --source app.py --policy policy.txt --model EXPLICIT_MODEL --preview-only
+.venv/bin/python -m pytest tests/test_repository_http_*.py
+```
+
+- `scan` lists the example's three GET routes with their files, lines and registration IDs.
+- `--preview-only` prints exactly what would be sent to Codex and the hashes your case file must
+  carry. Nothing is sent or written.
+- The tests cover the whole `repo-fix` path: 1,583 tests in under a minute.
+
+On Windows, download the executable from the [release page](https://github.com/casing1/authzest/releases/latest) and run it with `scan PATH`.
 
 ## Quick start
 
@@ -221,20 +329,6 @@ owner, a non-owner (the regression), an anonymous caller and normal use. The
 
 This section describes how 0.1.1 is built. The [reference documents](docs/README.md) give the full
 contracts.
-
-### Architecture
-
-| Layer           | Location                                         | Role                                                                      |
-| --------------- | ------------------------------------------------ | ------------------------------------------------------------------------- |
-| CLI             | `src/authzest/cli.py`                            | Typer commands, interactive decisions and the final JSON result.          |
-| Static analysis | `src/authzest/parser/`, `src/authzest/analyzer/` | AST route and dependency discovery, no-follow input capture.              |
-| Model adapter   | `src/authzest/codex/`                            | Request and response contracts, the Codex App Server client.              |
-| Workflow        | `src/authzest/runner/`                           | `repo-fix` steps, private copy, A/B phases, original write and restore.   |
-| Runtime guests  | `runtime/repository_http/`                       | Pinned A/B image recipes, the app launcher (A) and the request relay (B). |
-| Dashboard       | `src/authzest/api/`, `frontend/`                 | FastAPI backend and a React + TypeScript (Vite) viewer for saved results. |
-
-The Python package has about 40,000 lines in `src/`. Its only required runtime dependency is Typer;
-the parser uses nothing outside the standard library.
 
 ### The parser
 
@@ -399,9 +493,49 @@ CI runs the Python suite, the frontend checks and CodeQL on every pull request, 
 for the portable checks. See [Contributing](CONTRIBUTING.md) and the
 [documentation index](docs/README.md).
 
-## Security, references and license
+## Open source used
 
-- [Security policy](SECURITY.md), including the `repo-fix` boundaries.
-- [References and third-party software](docs/reference/THIRD_PARTY.md): no copied code; dependencies
-  and bundled runtime components keep their own licenses.
-- [MIT license](LICENSE).
+AuthZest copies no code from other projects. It depends on these open-source packages, each under
+its own license:
+
+| Component                             | License                               | Role                                             |
+| ------------------------------------- | ------------------------------------- | ------------------------------------------------ |
+| Typer, Click, Rich                    | MIT, BSD-3-Clause                     | CLI                                              |
+| FastAPI, Starlette, Pydantic, Uvicorn | MIT, BSD-3-Clause                     | Dashboard API and the target-app container       |
+| React                                 | MIT                                   | Dashboard, compiled into the built assets        |
+| Vite, TypeScript, ESLint, Prettier    | MIT, Apache-2.0                       | Frontend build and quality tools, not shipped    |
+| PyInstaller                           | GPL-2.0 with the bootloader exception | Standalone executables                           |
+| pytest, Ruff                          | MIT                                   | Tests and linting                                |
+| OpenAI Codex CLI                      | Apache-2.0                            | External tool, not bundled; runs with your login |
+| Docker                                | Its own terms                         | External tool, not bundled                       |
+
+The [third-party list](docs/reference/THIRD_PARTY.md) has every package, its license and where it is
+used.
+
+## References
+
+- OWASP API Security Top 10 2023, [API1: Broken Object Level Authorization](https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/): the class of
+  defect that `repo-fix` targets.
+- MITRE [CWE-639: Authorization Bypass Through User-Controlled Key](https://cwe.mitre.org/data/definitions/639.html).
+- [FastAPI documentation](https://fastapi.tiangolo.com/) for routes, dependencies and headers.
+- Python [`ast` module documentation](https://docs.python.org/3.12/library/ast.html) for the parser.
+- [Docker documentation](https://docs.docker.com/) for container isolation, networking and image
+  building.
+- [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
+  [Semantic Versioning](https://semver.org/spec/v2.0.0.html) for release records.
+
+All code in this repository was written for AuthZest; no code was copied from other projects. The
+open-source packages it depends on are listed in [Open source used](#open-source-used) and, in full,
+in the [third-party list](docs/reference/THIRD_PARTY.md).
+
+AI coding assistants helped in developing this project.
+
+## License
+
+AuthZest is released under the [MIT License](LICENSE), Copyright (c) 2026 AuthZest contributors.
+Its dependencies and bundled runtime components keep their own licenses, listed in
+[Open source used](#open-source-used).
+
+## Security
+
+The [security policy](SECURITY.md) explains how to report a problem and the `repo-fix` boundaries.
