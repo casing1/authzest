@@ -57,13 +57,13 @@ test("every locked and installed standalone minimatch uses the exact security ov
   const manifest = JSON.parse(
     fs.readFileSync(path.join(frontend, "package.json"), "utf8"),
   );
-  assert.equal(manifest.overrides?.minimatch, "11.0.1");
+  assert.equal(manifest.overrides?.minimatch, "11.0.9");
   const copies = Object.entries(lock.packages).filter(([location]) =>
     location.endsWith("node_modules/minimatch"),
   );
   assert.ok(copies.length > 0);
   for (const [location, metadata] of copies) {
-    assert.equal(metadata.version, "11.0.1", location);
+    assert.equal(metadata.version, "11.0.9", location);
     const installed = JSON.parse(
       fs.readFileSync(path.join(frontend, location, "package.json"), "utf8"),
     );
@@ -79,7 +79,7 @@ test("ESLint, config-array and TypeScript ESTree resolve checked minimatch copie
   for (const consumer of minimatchConsumers) {
     const packageFile = consumer.resolve("minimatch/package.json");
     assert.ok(checked.includes(path.dirname(fs.realpathSync(packageFile))));
-    assert.equal(consumer("minimatch/package.json").version, "11.0.1");
+    assert.equal(consumer("minimatch/package.json").version, "11.0.9");
     assert.equal(
       fs.realpathSync(consumer.resolve("minimatch")),
       path.join(path.dirname(fs.realpathSync(packageFile)), "dist/commonjs/index.js"),
@@ -93,12 +93,16 @@ for (const mode of ["CJS", "ESM"]) {
     ? frontendRequire("minimatch")
     : await import(pathToFileURL(path.join(root, "dist/esm/index.js")));
 
-  test(`${mode} minimatch bounds two level-two splits at a tiny explicit limit`, () => {
-    const matcher = new api.Minimatch("**/../a/b/**/../c/d", {
-      optimizationLevel: 2,
-      braceExpandMax: 2,
-    });
-    assert.equal(matcher.set.length, 2);
+  test(`${mode} minimatch refuses level-two splits beyond a tiny explicit limit`, () => {
+    // Since 11.0.9 an exceeded budget throws instead of truncating the pattern set.
+    assert.throws(
+      () =>
+        new api.Minimatch("**/../a/b/**/../c/d", {
+          optimizationLevel: 2,
+          braceExpandMax: 2,
+        }),
+      { name: "RangeError", message: /too many patterns/ },
+    );
     // The tiny explicit budget checks the cap, not full level-two expansion.
     // Check ordinary matching separately with the maintained default budget.
     const ordinary = new api.Minimatch("**/../a/b/**/../c/d", {
@@ -108,12 +112,12 @@ for (const mode of ["CJS", "ESM"]) {
     assert.equal(ordinary.match("x/a/b/y/c/d"), true);
   });
 
-  test(`${mode} minimatch skips large pairwise preprocessing before any comparison`, () => {
+  test(`${mode} minimatch removes duplicate parts without pairwise comparison`, () => {
     const matcher = new api.Minimatch("ordinary");
     const parts = Array.from({ length: 1001 }, () => ["ordinary"]);
-    // The old code fails immediately on the first comparison: no quadratic work.
-    matcher.partsMatch = () => assert.fail("pairwise preprocessing was not skipped");
-    assert.equal(matcher.secondPhasePreProcess(parts), parts);
+    // Any pairwise comparison fails immediately: preprocessing must not be quadratic.
+    matcher.partsMatch = () => assert.fail("pairwise preprocessing ran");
+    assert.deepEqual(matcher.secondPhasePreProcess(parts), [["ordinary"]]);
   });
 
   test(`${mode} minimatch retains consumer glob, partial and Windows path contracts`, () => {

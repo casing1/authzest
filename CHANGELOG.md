@@ -51,6 +51,16 @@ Patch release of the current `main` for the course submission
   sections, a quick check runs without Codex or Docker, and the references note that AI coding
   assistants helped in development.
 
+### Security
+
+- Five Dependabot alerts in frontend development dependencies are fixed
+  ([#245](https://github.com/casing1/authzest/issues/245)).
+  - cross-spawn 7.0.6 → 7.1.2 fixes three Windows command and argument injections.
+  - The minimatch override 11.0.1 → 11.0.9 fixes a quadratic compile time and an `escape()`
+    mismatch.
+  - Only ESLint uses these packages, and neither ships in the executables or the dashboard.
+  - The dependency tests now check that minimatch 11.0.9 still bounds its work.
+
 ### Removed
 
 - The Japanese and Russian README translations
